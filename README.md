@@ -12,7 +12,7 @@ Calories are rough estimates. Nothing here is medical or diet advice.
 - [x] Photo to editable form, with a fake AI (saved answers for the sample photos)
 - [x] Server function with the real AI and cost limits, deployed on Supabase
 - [x] Saving and history on the device, offline: edit, delete, undo
-- [ ] Chat with streaming answers
+- [x] Chat about the saved meals: streaming answers, stop, suggested questions that also work without AI
 - [ ] Error, retry, limit and report states
 - [ ] Web link, APK, screenshots and video
 
@@ -48,7 +48,7 @@ flutter run -d chrome --web-port 8123 --dart-define-from-file=config/local.json
 
 `config/live.json` points at the deployed server instead. The key in it is the publishable one, which every copy of the app contains; the database refuses it.
 
-Without a Gemini key in `supabase/functions/.env`, the local server gives every photo the same fake answer. Server tests: `deno task test`. AI evaluation: [eval/README.md](eval/README.md).
+Without a Gemini key in `supabase/functions/.env`, the local server gives every photo the same fake answer. Server tests: `deno task test`. Photo evaluation: [eval/README.md](eval/README.md). Chat evaluation: `deno task eval-chat` asks 12 fixed questions, such as diet advice, a meal that is not in the log, and a trap inside a meal name.
 
 ## How it is built
 

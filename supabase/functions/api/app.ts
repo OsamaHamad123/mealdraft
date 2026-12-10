@@ -1,13 +1,18 @@
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { cors } from "hono/cors";
-import { AiFailure, type AiProvider } from "./ai/provider.ts";
+import { chatPrompt } from "./ai/chat_prompt.ts";
+import { AiFailure, type AiProvider, type ChatPiece } from "./ai/provider.ts";
+import { eventText } from "./ai/sse.ts";
 import { errorResponse } from "./errors.ts";
 import { readBody } from "./guards/body.ts";
 import { dailyHash, installIdOf, ipOf, nextReset } from "./guards/caller.ts";
+import { parseChatRequest } from "./guards/chat_request.ts";
 import { jpegSize } from "./guards/jpeg.ts";
-import type { Caller, Quota, QuotaDecision } from "./guards/quota.ts";
+import type { Caller, Quota } from "./guards/quota.ts";
 import {
+  type AiKind,
   aiTimeoutMs,
+  maxChatBytes,
   maxDroppedBytes,
   maxPhotoBytes,
   maxPhotoSide,
@@ -24,12 +29,14 @@ export type Dependencies = {
   log?: (message: string) => void;
 };
 
+type Env = { Variables: { caller: Caller } };
+
 /** Receives everything from outside, so tests can pass fakes. */
 export function createApp(deps: Dependencies) {
   const now = deps.now ?? (() => new Date());
   const log = deps.log ?? console.error;
 
-  const app = new Hono<{ Variables: { caller: Caller } }>().basePath("/api");
+  const app = new Hono<Env>().basePath("/api");
 
   // A refusal that leaves the upload unread would hang. See readBody.
   app.use(async (c, next) => {
@@ -90,48 +97,152 @@ export function createApp(deps: Dependencies) {
       }
       if (!deps.ai) return errorResponse(c, "ai_unavailable");
 
-      // Last step before money is spent. If the counter can't be read, we
-      // stop here: no AI call is better than an uncounted one.
+      const use = await takeUse(c, "photo");
+      if (use instanceof Response) return use;
       const caller = c.get("caller");
-      const decision = await deps.quota.take("photo", caller)
-        .catch((error): QuotaDecision => {
-          log(`quota failed: ${nameOf(error)}`);
-          return { outcome: "ai_off" };
-        });
-      if (decision.outcome === "ai_off") {
-        return errorResponse(c, "ai_unavailable");
-      }
-      if (decision.outcome === "limit_reached") {
-        return errorResponse(c, "limit_reached", {
-          scope: decision.scope,
-          resetsAt: nextReset(now()),
-        });
-      }
 
       try {
         const { answer, tokens } = await deps.ai.readMeal(
           jpeg,
           AbortSignal.timeout(aiTimeoutMs),
         );
-        await finish(caller, true, tokens);
-        return c.json({ ...answer, photosLeft: decision.left });
+        await finish("photo", caller, true, tokens);
+        return c.json({ ...answer, photosLeft: use.left });
       } catch (error) {
         const failure = error instanceof AiFailure ? error : null;
         log(`analyze failed: ${failure?.message ?? nameOf(error)}`);
-        await finish(caller, false, failure?.tokens);
+        await finish("photo", caller, false, failure?.tokens);
         return errorResponse(c, "ai_unavailable");
       }
     },
   );
 
+  app.post("/v1/chat", async (c) => {
+    const body = await readBody(c.req.raw, {
+      maxBytes: maxChatBytes,
+      maxDropped: maxDroppedBytes,
+    });
+    const question = body && parseChatRequest(body);
+    if (!question) return errorResponse(c, "bad_request");
+    if (!deps.ai) return errorResponse(c, "ai_unavailable");
+
+    const use = await takeUse(c, "chat");
+    if (use instanceof Response) return use;
+    const caller = c.get("caller");
+
+    // Aborted when the user taps Stop, so Google stops writing too.
+    const stop = new AbortController();
+    const pieces = deps.ai.chat(
+      question,
+      AbortSignal.any([stop.signal, AbortSignal.timeout(aiTimeoutMs)]),
+    )[Symbol.asyncIterator]();
+
+    const failed = async (error: unknown) => {
+      const failure = error instanceof AiFailure ? error : null;
+      log(`chat failed: ${failure?.message ?? nameOf(error)}`);
+      await finish("chat", caller, false, failure?.tokens);
+    };
+
+    // Wait for the first words. Until then a problem can still be a normal
+    // error with its own status, which is simpler for the app.
+    let next: IteratorResult<ChatPiece>;
+    try {
+      next = await pieces.next();
+      if (next.done) throw new AiFailure("empty answer");
+      if ("tokens" in next.value) {
+        throw new AiFailure("empty answer", next.value.tokens);
+      }
+    } catch (error) {
+      await failed(error);
+      return errorResponse(c, "ai_unavailable");
+    }
+
+    let written = 0;
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        const send = (event: string, data: unknown) =>
+          controller.enqueue(encoder.encode(eventText(event, data)));
+        try {
+          if (next.done) throw new AiFailure("stream ended early");
+          const piece = next.value;
+          if ("text" in piece) {
+            written += piece.text.length;
+            send("delta", piece);
+            next = await pieces.next();
+            return;
+          }
+          send("done", { chatsLeft: use.left });
+          await finish("chat", caller, true, piece.tokens);
+        } catch (error) {
+          // The user stopped, and `cancel` does the counting.
+          if (stop.signal.aborted) return;
+          send("error", { code: "ai_unavailable" });
+          await failed(error);
+        }
+        controller.close();
+      },
+      async cancel() {
+        stop.abort();
+        // Google sends the real numbers only at the end, so this is a guess:
+        // about four letters per token. The use is not given back.
+        const read = [
+          chatPrompt,
+          question.journal,
+          question.question,
+          ...question.history.map((turn) => turn.text),
+        ].join("").length;
+        await finish("chat", caller, true, {
+          input: Math.ceil(read / 4),
+          output: Math.ceil(written / 4),
+        });
+      },
+    });
+    return c.body(stream, 200, {
+      "content-type": "text/event-stream; charset=utf-8",
+      // Some proxies collect a response before passing it on. Not this one.
+      "cache-control": "no-store, no-transform",
+      "x-accel-buffering": "no",
+    });
+  });
+
+  /**
+   * Last step before money is spent: one use, or the answer that refuses it.
+   * If the counter can't be read, we stop here: no AI call is better than an
+   * uncounted one.
+   */
+  async function takeUse(
+    c: Context<Env>,
+    kind: AiKind,
+  ): Promise<{ left: number } | Response> {
+    try {
+      const decision = await deps.quota.take(kind, c.get("caller"));
+      switch (decision.outcome) {
+        case "allowed":
+          return decision;
+        case "ai_off":
+          return errorResponse(c, "ai_unavailable");
+        case "limit_reached":
+          return errorResponse(c, "limit_reached", {
+            scope: decision.scope,
+            resetsAt: nextReset(now()),
+          });
+      }
+    } catch (error) {
+      log(`quota failed: ${nameOf(error)}`);
+      return errorResponse(c, "ai_unavailable");
+    }
+  }
+
   /** A missing statistic must not take a paid answer away from the user. */
   async function finish(
+    kind: AiKind,
     caller: Caller,
     ok: boolean,
     tokens = { input: 0, output: 0 },
   ) {
     try {
-      await deps.quota.finish("photo", caller, ok, tokens);
+      await deps.quota.finish(kind, caller, ok, tokens);
     } catch (error) {
       log(`finish failed: ${nameOf(error)}`);
     }

@@ -1067,12 +1067,427 @@ class MealPhotosCompanion extends UpdateCompanion<MealPhoto> {
   }
 }
 
+class $ChatExchangesTable extends ChatExchanges
+    with TableInfo<$ChatExchangesTable, ChatExchangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChatExchangesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _questionMeta = const VerificationMeta(
+    'question',
+  );
+  @override
+  late final GeneratedColumn<String> question = GeneratedColumn<String>(
+    'question',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answerMeta = const VerificationMeta('answer');
+  @override
+  late final GeneratedColumn<String> answer = GeneratedColumn<String>(
+    'answer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stoppedMeta = const VerificationMeta(
+    'stopped',
+  );
+  @override
+  late final GeneratedColumn<bool> stopped = GeneratedColumn<bool>(
+    'stopped',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("stopped" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _isSampleMeta = const VerificationMeta(
+    'isSample',
+  );
+  @override
+  late final GeneratedColumn<bool> isSample = GeneratedColumn<bool>(
+    'is_sample',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_sample" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _askedAtMeta = const VerificationMeta(
+    'askedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> askedAt = GeneratedColumn<DateTime>(
+    'asked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    question,
+    answer,
+    stopped,
+    isSample,
+    askedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chat_exchanges';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChatExchangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('question')) {
+      context.handle(
+        _questionMeta,
+        question.isAcceptableOrUnknown(data['question']!, _questionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionMeta);
+    }
+    if (data.containsKey('answer')) {
+      context.handle(
+        _answerMeta,
+        answer.isAcceptableOrUnknown(data['answer']!, _answerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_answerMeta);
+    }
+    if (data.containsKey('stopped')) {
+      context.handle(
+        _stoppedMeta,
+        stopped.isAcceptableOrUnknown(data['stopped']!, _stoppedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stoppedMeta);
+    }
+    if (data.containsKey('is_sample')) {
+      context.handle(
+        _isSampleMeta,
+        isSample.isAcceptableOrUnknown(data['is_sample']!, _isSampleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isSampleMeta);
+    }
+    if (data.containsKey('asked_at')) {
+      context.handle(
+        _askedAtMeta,
+        askedAt.isAcceptableOrUnknown(data['asked_at']!, _askedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_askedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ChatExchangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChatExchangeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      question: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question'],
+      )!,
+      answer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answer'],
+      )!,
+      stopped: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}stopped'],
+      )!,
+      isSample: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_sample'],
+      )!,
+      askedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}asked_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ChatExchangesTable createAlias(String alias) {
+    return $ChatExchangesTable(attachedDatabase, alias);
+  }
+}
+
+class ChatExchangeRow extends DataClass implements Insertable<ChatExchangeRow> {
+  final String id;
+  final String question;
+  final String answer;
+  final bool stopped;
+  final bool isSample;
+  final DateTime askedAt;
+  const ChatExchangeRow({
+    required this.id,
+    required this.question,
+    required this.answer,
+    required this.stopped,
+    required this.isSample,
+    required this.askedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['question'] = Variable<String>(question);
+    map['answer'] = Variable<String>(answer);
+    map['stopped'] = Variable<bool>(stopped);
+    map['is_sample'] = Variable<bool>(isSample);
+    map['asked_at'] = Variable<DateTime>(askedAt);
+    return map;
+  }
+
+  ChatExchangesCompanion toCompanion(bool nullToAbsent) {
+    return ChatExchangesCompanion(
+      id: Value(id),
+      question: Value(question),
+      answer: Value(answer),
+      stopped: Value(stopped),
+      isSample: Value(isSample),
+      askedAt: Value(askedAt),
+    );
+  }
+
+  factory ChatExchangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChatExchangeRow(
+      id: serializer.fromJson<String>(json['id']),
+      question: serializer.fromJson<String>(json['question']),
+      answer: serializer.fromJson<String>(json['answer']),
+      stopped: serializer.fromJson<bool>(json['stopped']),
+      isSample: serializer.fromJson<bool>(json['isSample']),
+      askedAt: serializer.fromJson<DateTime>(json['askedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'question': serializer.toJson<String>(question),
+      'answer': serializer.toJson<String>(answer),
+      'stopped': serializer.toJson<bool>(stopped),
+      'isSample': serializer.toJson<bool>(isSample),
+      'askedAt': serializer.toJson<DateTime>(askedAt),
+    };
+  }
+
+  ChatExchangeRow copyWith({
+    String? id,
+    String? question,
+    String? answer,
+    bool? stopped,
+    bool? isSample,
+    DateTime? askedAt,
+  }) => ChatExchangeRow(
+    id: id ?? this.id,
+    question: question ?? this.question,
+    answer: answer ?? this.answer,
+    stopped: stopped ?? this.stopped,
+    isSample: isSample ?? this.isSample,
+    askedAt: askedAt ?? this.askedAt,
+  );
+  ChatExchangeRow copyWithCompanion(ChatExchangesCompanion data) {
+    return ChatExchangeRow(
+      id: data.id.present ? data.id.value : this.id,
+      question: data.question.present ? data.question.value : this.question,
+      answer: data.answer.present ? data.answer.value : this.answer,
+      stopped: data.stopped.present ? data.stopped.value : this.stopped,
+      isSample: data.isSample.present ? data.isSample.value : this.isSample,
+      askedAt: data.askedAt.present ? data.askedAt.value : this.askedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatExchangeRow(')
+          ..write('id: $id, ')
+          ..write('question: $question, ')
+          ..write('answer: $answer, ')
+          ..write('stopped: $stopped, ')
+          ..write('isSample: $isSample, ')
+          ..write('askedAt: $askedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, question, answer, stopped, isSample, askedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChatExchangeRow &&
+          other.id == this.id &&
+          other.question == this.question &&
+          other.answer == this.answer &&
+          other.stopped == this.stopped &&
+          other.isSample == this.isSample &&
+          other.askedAt == this.askedAt);
+}
+
+class ChatExchangesCompanion extends UpdateCompanion<ChatExchangeRow> {
+  final Value<String> id;
+  final Value<String> question;
+  final Value<String> answer;
+  final Value<bool> stopped;
+  final Value<bool> isSample;
+  final Value<DateTime> askedAt;
+  final Value<int> rowid;
+  const ChatExchangesCompanion({
+    this.id = const Value.absent(),
+    this.question = const Value.absent(),
+    this.answer = const Value.absent(),
+    this.stopped = const Value.absent(),
+    this.isSample = const Value.absent(),
+    this.askedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChatExchangesCompanion.insert({
+    required String id,
+    required String question,
+    required String answer,
+    required bool stopped,
+    required bool isSample,
+    required DateTime askedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       question = Value(question),
+       answer = Value(answer),
+       stopped = Value(stopped),
+       isSample = Value(isSample),
+       askedAt = Value(askedAt);
+  static Insertable<ChatExchangeRow> custom({
+    Expression<String>? id,
+    Expression<String>? question,
+    Expression<String>? answer,
+    Expression<bool>? stopped,
+    Expression<bool>? isSample,
+    Expression<DateTime>? askedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (question != null) 'question': question,
+      if (answer != null) 'answer': answer,
+      if (stopped != null) 'stopped': stopped,
+      if (isSample != null) 'is_sample': isSample,
+      if (askedAt != null) 'asked_at': askedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChatExchangesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? question,
+    Value<String>? answer,
+    Value<bool>? stopped,
+    Value<bool>? isSample,
+    Value<DateTime>? askedAt,
+    Value<int>? rowid,
+  }) {
+    return ChatExchangesCompanion(
+      id: id ?? this.id,
+      question: question ?? this.question,
+      answer: answer ?? this.answer,
+      stopped: stopped ?? this.stopped,
+      isSample: isSample ?? this.isSample,
+      askedAt: askedAt ?? this.askedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (question.present) {
+      map['question'] = Variable<String>(question.value);
+    }
+    if (answer.present) {
+      map['answer'] = Variable<String>(answer.value);
+    }
+    if (stopped.present) {
+      map['stopped'] = Variable<bool>(stopped.value);
+    }
+    if (isSample.present) {
+      map['is_sample'] = Variable<bool>(isSample.value);
+    }
+    if (askedAt.present) {
+      map['asked_at'] = Variable<DateTime>(askedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatExchangesCompanion(')
+          ..write('id: $id, ')
+          ..write('question: $question, ')
+          ..write('answer: $answer, ')
+          ..write('stopped: $stopped, ')
+          ..write('isSample: $isSample, ')
+          ..write('askedAt: $askedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $MealsTable meals = $MealsTable(this);
   late final $MealItemsTable mealItems = $MealItemsTable(this);
   late final $MealPhotosTable mealPhotos = $MealPhotosTable(this);
+  late final $ChatExchangesTable chatExchanges = $ChatExchangesTable(this);
   late final Index mealsByTime = Index(
     'meals_by_time',
     'CREATE INDEX meals_by_time ON meals (eaten_at)',
@@ -1089,6 +1504,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     meals,
     mealItems,
     mealPhotos,
+    chatExchanges,
     mealsByTime,
     mealItemsByMeal,
   ];
@@ -2123,6 +2539,234 @@ typedef $$MealPhotosTableProcessedTableManager =
       MealPhoto,
       PrefetchHooks Function({bool mealId})
     >;
+typedef $$ChatExchangesTableCreateCompanionBuilder =
+    ChatExchangesCompanion Function({
+      required String id,
+      required String question,
+      required String answer,
+      required bool stopped,
+      required bool isSample,
+      required DateTime askedAt,
+      Value<int> rowid,
+    });
+typedef $$ChatExchangesTableUpdateCompanionBuilder =
+    ChatExchangesCompanion Function({
+      Value<String> id,
+      Value<String> question,
+      Value<String> answer,
+      Value<bool> stopped,
+      Value<bool> isSample,
+      Value<DateTime> askedAt,
+      Value<int> rowid,
+    });
+
+class $$ChatExchangesTableFilterComposer
+    extends Composer<_$AppDatabase, $ChatExchangesTable> {
+  $$ChatExchangesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get question => $composableBuilder(
+    column: $table.question,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get stopped => $composableBuilder(
+    column: $table.stopped,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSample => $composableBuilder(
+    column: $table.isSample,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get askedAt => $composableBuilder(
+    column: $table.askedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChatExchangesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChatExchangesTable> {
+  $$ChatExchangesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get question => $composableBuilder(
+    column: $table.question,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get stopped => $composableBuilder(
+    column: $table.stopped,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSample => $composableBuilder(
+    column: $table.isSample,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get askedAt => $composableBuilder(
+    column: $table.askedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChatExchangesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChatExchangesTable> {
+  $$ChatExchangesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get question =>
+      $composableBuilder(column: $table.question, builder: (column) => column);
+
+  GeneratedColumn<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => column);
+
+  GeneratedColumn<bool> get stopped =>
+      $composableBuilder(column: $table.stopped, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSample =>
+      $composableBuilder(column: $table.isSample, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get askedAt =>
+      $composableBuilder(column: $table.askedAt, builder: (column) => column);
+}
+
+class $$ChatExchangesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChatExchangesTable,
+          ChatExchangeRow,
+          $$ChatExchangesTableFilterComposer,
+          $$ChatExchangesTableOrderingComposer,
+          $$ChatExchangesTableAnnotationComposer,
+          $$ChatExchangesTableCreateCompanionBuilder,
+          $$ChatExchangesTableUpdateCompanionBuilder,
+          (
+            ChatExchangeRow,
+            BaseReferences<_$AppDatabase, $ChatExchangesTable, ChatExchangeRow>,
+          ),
+          ChatExchangeRow,
+          PrefetchHooks Function()
+        > {
+  $$ChatExchangesTableTableManager(_$AppDatabase db, $ChatExchangesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChatExchangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChatExchangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChatExchangesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> question = const Value.absent(),
+                Value<String> answer = const Value.absent(),
+                Value<bool> stopped = const Value.absent(),
+                Value<bool> isSample = const Value.absent(),
+                Value<DateTime> askedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChatExchangesCompanion(
+                id: id,
+                question: question,
+                answer: answer,
+                stopped: stopped,
+                isSample: isSample,
+                askedAt: askedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String question,
+                required String answer,
+                required bool stopped,
+                required bool isSample,
+                required DateTime askedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ChatExchangesCompanion.insert(
+                id: id,
+                question: question,
+                answer: answer,
+                stopped: stopped,
+                isSample: isSample,
+                askedAt: askedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChatExchangesTable, ChatExchangeRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ChatExchangesTable,
+                    ChatExchangeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChatExchangesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChatExchangesTable,
+      ChatExchangeRow,
+      $$ChatExchangesTableFilterComposer,
+      $$ChatExchangesTableOrderingComposer,
+      $$ChatExchangesTableAnnotationComposer,
+      $$ChatExchangesTableCreateCompanionBuilder,
+      $$ChatExchangesTableUpdateCompanionBuilder,
+      (
+        ChatExchangeRow,
+        BaseReferences<_$AppDatabase, $ChatExchangesTable, ChatExchangeRow>,
+      ),
+      ChatExchangeRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2133,4 +2777,6 @@ class $AppDatabaseManager {
       $$MealItemsTableTableManager(_db, _db.mealItems);
   $$MealPhotosTableTableManager get mealPhotos =>
       $$MealPhotosTableTableManager(_db, _db.mealPhotos);
+  $$ChatExchangesTableTableManager get chatExchanges =>
+      $$ChatExchangesTableTableManager(_db, _db.chatExchanges);
 }

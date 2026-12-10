@@ -7,6 +7,7 @@ import 'package:mealdraft/app/app_shell.dart';
 import 'package:mealdraft/app/di.dart';
 import 'package:mealdraft/app/not_found_page.dart';
 import 'package:mealdraft/features/about/presentation/pages/about_page.dart';
+import 'package:mealdraft/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:mealdraft/features/chat/presentation/pages/chat_page.dart';
 import 'package:mealdraft/features/journal/presentation/cubit/history_cubit.dart';
 import 'package:mealdraft/features/journal/presentation/cubit/today_cubit.dart';
@@ -57,7 +58,13 @@ GoRouter createRouter(String initialLocation) {
               ),
             ),
           ),
-          _tab(AppRoutes.chat, (_) => const ChatPage()),
+          _tab(
+            AppRoutes.chat,
+            (context) => BlocProvider(
+              create: (_) => getIt<ChatCubit>(),
+              child: ChatPage(onAddMeal: () => context.push(AppRoutes.addMeal)),
+            ),
+          ),
           _tab(AppRoutes.about, (_) => const AboutPage()),
         ],
       ),

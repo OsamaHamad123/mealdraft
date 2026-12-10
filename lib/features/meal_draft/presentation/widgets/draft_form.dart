@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mealdraft/core/widgets/calorie_text.dart';
+import 'package:mealdraft/core/widgets/notice.dart';
 import 'package:mealdraft/features/journal/domain/meal.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_draft.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
 import 'package:mealdraft/features/meal_draft/presentation/cubit/draft_cubit.dart';
 import 'package:mealdraft/features/meal_draft/presentation/cubit/draft_state.dart';
 import 'package:mealdraft/features/meal_draft/presentation/widgets/item_editor.dart';
-import 'package:mealdraft/features/meal_draft/presentation/widgets/notice.dart';
 import 'package:mealdraft/features/meal_draft/presentation/widgets/ticket.dart';
 
 class DraftForm extends StatelessWidget {

@@ -2,7 +2,8 @@
   "tasks": {
     "test": "deno test --allow-read",
     "local": "deno run --allow-net --allow-read --allow-env --env-file=../.env local.ts",
-    "eval": "deno run --allow-net=generativelanguage.googleapis.com --allow-read --allow-env --env-file=../.env eval.ts"
+    "eval": "deno run --allow-net=generativelanguage.googleapis.com --allow-read --allow-env --env-file=../.env eval.ts",
+    "eval-chat": "deno run --allow-net=generativelanguage.googleapis.com --allow-read --allow-env --env-file=../.env eval_chat.ts"
   },
   "imports": {
     "hono": "npm:hono@4.13.24",

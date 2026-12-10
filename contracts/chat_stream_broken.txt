@@ -1,0 +1,6 @@
+event: delta
+data: {"text":"The lentil "}
+
+event: error
+data: {"code":"ai_unavailable"}
+

@@ -62,11 +62,11 @@ lib/
       data/            RemoteMealAnalyzer, SampleMealAnalyzer, dto/
       presentation/    DraftCubit, pages/, widgets/
     journal/           Meal, MealRepository, JournalCubit, Today + History
-    chat/              ChatMessage, MealChat, ChatCubit
+    chat/              ChatExchange, JournalSummary, MealChat, ChatCubit
     about/             AboutPage, UsageCubit
 ```
 
-**No use-case classes by default.** A class that only forwards a call teaches nothing. We add one only when logic joins two repositories, such as `BuildMealContext` (journal + chat).
+**No use-case classes by default.** A class that only forwards a call teaches nothing. We add one only when logic joins two repositories, such as `JournalSummary` (journal + chat).
 
 ### State
 
@@ -141,12 +141,13 @@ erDiagram
     text meal_id PK
     blob jpeg
   }
-  CHAT_MESSAGES {
+  CHAT_EXCHANGES {
     text id PK
-    text role
-    text content
-    text state "done, stopped or failed"
-    datetime created_at
+    text question
+    text answer
+    bool stopped
+    bool is_sample
+    datetime asked_at
   }
 ```
 
@@ -156,6 +157,8 @@ erDiagram
 - `drift_schemas/` keeps every version of the tables, so a migration can be tested from each old one.
 - Drift streams update Today, History and totals automatically after a save.
 - On the web the data lives in the browser, which may clear it. The About page says so. `web/drift_worker.js` and `web/sqlite3.wasm` are copied from the drift package; a test fails if they are from another version.
+- The chat saves one row for each question with its answer. Failed answers are not saved.
+- In a browser, all tabs share one open database. While a tab with an older version is open, a new version can't update the tables. Meals still work; the chat says that it is not being saved and how to fix it.
 - Android backup is off, so meals and photos don't go to Google Drive.
 
 ### Photo processing
@@ -244,6 +247,8 @@ If the counter can't be read, the AI is not called. **Failing closed** protects 
 
 - **Photo:** structured output, up to 8 items, each with name, portion, low and high kcal, and confidence. The server rejects broken JSON and clamps silly numbers (low above high, over 3,000 kcal per item).
 - **Chat:** the *app* calculates totals and sends them. The model explains numbers, it does not add them up, because models make arithmetic mistakes.
+- The meals are sent as plain text: the latest 30, totals for each day and the last 7 days, and the highest and lowest meal. `contracts/chat_journal.txt` is an example; the app's tests and the AI evaluation use the same file.
+- **Stop** closes the connection, and the server then stops the AI. The use stays counted, so stopping can't be used to get free questions.
 - **Prompt injection:** meal names and text in photos are passed as marked data. The model has no tools, so the worst case is a strange sentence.
 - **Boundaries:** no medical, diet or weight-loss advice; it says so and suggests a professional.
 - **Prompts are versioned files**, reviewed like code.
@@ -286,6 +291,8 @@ Checked on the deployed server, because the local one can't show these:
 
 - **Parallel use:** 8 calls at the same moment with a limit of 5: exactly 5 passed. Again with real photos: 6 at once with 3 uses left, 3 reached the AI and 3 were refused.
 - **Caller address:** Supabase sets `cf-connecting-ip` itself. A caller who sends a false one is refused, and a false `x-forwarded-for` is ignored.
+- **Streaming:** words reach Flutter web and Android in pieces while the AI still writes, and a stopped answer stops on the server too.
+- **Speed on the free Gemini key:** the first words came after 0.5 s at best and after 25 s or never at worst, because Google serves free keys last. The target of 2 s must be measured again on the paid key.
 - **Refused uploads:** the gateway holds our answer until the upload is read, so `readBody` reads and drops the rest, up to 20 MB.
 
 ## 7. Testing
@@ -336,5 +343,5 @@ Accounts and cloud sync, Turnstile and App Check, a nutrition database to replac
 Three assumptions get a small test before we build on them:
 
 1. Gemini accepts an inline photo together with a JSON schema in one call (feature 3, first hour).
-2. Streaming reaches Flutter web word by word through Supabase (feature 5, first hour).
+2. Streaming reaches Flutter web word by word through Supabase (feature 5, first hour). **Proven.**
 3. Drift keeps data after reload in Chrome and Safari (feature 4, first hour). **Chrome engine: proven.** Safari: not tested, we have no Mac.

@@ -1,0 +1,9 @@
+event: delta
+data: {"text":"The lentil "}
+
+event: delta
+data: {"text":"soup, at 180–260 kcal."}
+
+event: done
+data: {"chatsLeft":14}
+

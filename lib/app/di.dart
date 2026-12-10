@@ -9,6 +9,12 @@ import 'package:mealdraft/core/network/api_config.dart';
 import 'package:mealdraft/core/network/install_id.dart';
 import 'package:mealdraft/core/theme/theme_cubit.dart';
 import 'package:mealdraft/core/theme/theme_mode_store.dart';
+import 'package:mealdraft/features/chat/data/drift_chat_repository.dart';
+import 'package:mealdraft/features/chat/data/remote_meal_chat.dart';
+import 'package:mealdraft/features/chat/data/sample_meal_chat.dart';
+import 'package:mealdraft/features/chat/domain/chat_repository.dart';
+import 'package:mealdraft/features/chat/domain/meal_chat.dart';
+import 'package:mealdraft/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:mealdraft/features/journal/data/drift_meal_repository.dart';
 import 'package:mealdraft/features/journal/domain/meal_repository.dart';
 import 'package:mealdraft/features/journal/presentation/cubit/history_cubit.dart';
@@ -36,7 +42,17 @@ Future<void> configureDependencies() async {
     ..registerSingleton<ThemeModeStore>(PreferencesThemeModeStore(preferences))
     ..registerLazySingleton(AppDatabase.open)
     ..registerLazySingleton<MealRepository>(() => DriftMealRepository(getIt()))
-    ..registerLazySingleton(() => _mealAnalyzer(preferences))
+    ..registerLazySingleton<ChatRepository>(() => DriftChatRepository(getIt()))
+    ..registerLazySingleton(
+      () => ApiClient(
+        http.Client(),
+        baseUrl: ApiConfig.url,
+        publicKey: ApiConfig.publicKey,
+        installId: InstallId.readOrCreate(preferences),
+      ),
+    )
+    ..registerLazySingleton(_mealAnalyzer)
+    ..registerLazySingleton(_mealChat)
     ..registerLazySingleton<MealPhotoSource>(
       () => DeviceMealPhotoSource(
         ImagePicker(),
@@ -47,20 +63,18 @@ Future<void> configureDependencies() async {
   registerCubits();
 }
 
-MealAnalyzer _mealAnalyzer(SharedPreferencesWithCache preferences) {
+MealAnalyzer _mealAnalyzer() {
   if (!ApiConfig.isSet) return const SampleMealAnalyzer();
   return SampleBackupAnalyzer(
-    RemoteMealAnalyzer(
-      ApiClient(
-        http.Client(),
-        baseUrl: ApiConfig.url,
-        publicKey: ApiConfig.publicKey,
-        installId: InstallId.readOrCreate(preferences),
-      ),
-    ),
+    RemoteMealAnalyzer(getIt()),
     // The user already waited for the server.
     const SampleMealAnalyzer(delay: Duration.zero),
   );
+}
+
+MealChat _mealChat() {
+  if (!ApiConfig.isSet) return const SampleMealChat();
+  return SampleBackupChat(RemoteMealChat(getIt()), const SampleMealChat());
 }
 
 /// Separate, so tests use the real cubits with fake repositories.
@@ -69,6 +83,14 @@ void registerCubits() {
     ..registerLazySingleton(() => ThemeCubit(getIt()))
     ..registerFactory(() => TodayCubit(getIt()))
     ..registerFactory(() => HistoryCubit(getIt()))
+    ..registerFactory(
+      () => ChatCubit(
+        chat: getIt(),
+        saved: getIt(),
+        meals: getIt(),
+        newId: const Uuid().v4,
+      ),
+    )
     ..registerFactory(
       () => DraftCubit(
         photos: getIt(),

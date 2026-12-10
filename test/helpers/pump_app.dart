@@ -4,10 +4,13 @@ import 'package:mealdraft/app/app.dart';
 import 'package:mealdraft/app/di.dart';
 import 'package:mealdraft/app/router.dart';
 import 'package:mealdraft/core/theme/theme_mode_store.dart';
+import 'package:mealdraft/features/chat/domain/chat_repository.dart';
+import 'package:mealdraft/features/chat/domain/meal_chat.dart';
 import 'package:mealdraft/features/journal/domain/meal_repository.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_analyzer.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
 
+import 'chat_fakes.dart';
 import 'fakes.dart';
 import 'in_memory_meal_repository.dart';
 
@@ -37,6 +40,8 @@ extension PumpApp on WidgetTester {
     FakeMealAnalyzer? analyzer,
     FakePhotoSource? photos,
     MealRepository? meals,
+    MealChat? chat,
+    ChatRepository? savedChat,
   }) async {
     view
       ..physicalSize = size
@@ -50,6 +55,8 @@ extension PumpApp on WidgetTester {
     getIt
       ..registerSingleton<ThemeModeStore>(store)
       ..registerSingleton<MealRepository>(meals ?? InMemoryMealRepository())
+      ..registerSingleton<MealChat>(chat ?? FakeMealChat())
+      ..registerSingleton<ChatRepository>(savedChat ?? InMemoryChatRepository())
       ..registerSingleton<MealAnalyzer>(analyzer ?? FakeMealAnalyzer())
       ..registerSingleton<MealPhotoSource>(photos ?? FakePhotoSource());
     registerCubits();

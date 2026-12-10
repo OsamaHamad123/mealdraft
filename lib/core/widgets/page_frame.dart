@@ -35,13 +35,17 @@ class PageFrame extends StatelessWidget {
   final bool centered;
   final double maxWidth;
 
-  @override
-  Widget build(BuildContext context) {
+  static EdgeInsets paddingOf(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.rail;
-    final padding = EdgeInsets.symmetric(
+    return EdgeInsets.symmetric(
       horizontal: wide ? 40 : 20,
       vertical: wide ? 32 : 20,
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = paddingOf(context);
 
     if (itemBuilder case final itemBuilder?) {
       return SafeArea(
@@ -54,7 +58,7 @@ class PageFrame extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: index == 0
-                    ? _Header(title: title)
+                    ? PageHeader(title: title)
                     : itemBuilder(context, index - 1),
               ),
             ),
@@ -81,7 +85,7 @@ class PageFrame extends StatelessWidget {
                     ? MainAxisAlignment.spaceBetween
                     : MainAxisAlignment.start,
                 children: [
-                  _Header(title: title, subtitle: subtitle),
+                  PageHeader(title: title, subtitle: subtitle),
                   if (centered) Center(child: child) else child!,
                   const SizedBox.shrink(),
                 ],
@@ -94,8 +98,8 @@ class PageFrame extends StatelessWidget {
   }
 }
 
-class _Header extends StatelessWidget {
-  const new({required this.title, this.subtitle});
+class PageHeader extends StatelessWidget {
+  const new({required this.title, this.subtitle, super.key});
 
   final String title;
   final String? subtitle;

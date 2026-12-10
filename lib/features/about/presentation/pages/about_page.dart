@@ -29,13 +29,14 @@ class AboutPage extends StatelessWidget {
           const _Section(
             title: 'Your photos and meals',
             body:
-                'Meals stay on this device. On the web they stay in '
-                'this browser, and clearing its data deletes them. When the '
-                'live AI is on, a photo '
-                'you choose is sent through our server to Google to write the '
-                'draft. Its location and camera details are removed first. '
-                'We do not keep it. Google may keep short logs to detect '
-                'abuse. The app is for adults, 18 and older.',
+                'Meals and chat stay on this device. On the web they stay in '
+                'this browser, and clearing its data deletes them.\n\n'
+                'When the live AI is on, two things go through our server to '
+                'Google: a photo you choose, without its location and camera '
+                'details, and a question you ask, with the names, times, '
+                'notes and calories of your latest meals. We do not keep '
+                'them. Google may keep short logs to detect abuse. The app '
+                'is for adults, 18 and older.',
           ),
           Text('Appearance', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),

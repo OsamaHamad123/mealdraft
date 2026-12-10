@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:mealdraft/core/database/app_database.steps.dart';
 
 part 'app_database.g.dart';
 
@@ -45,7 +46,21 @@ class MealPhotos extends Table {
   Set<Column> get primaryKey => {mealId};
 }
 
-@DriftDatabase(tables: [Meals, MealItems, MealPhotos])
+/// One question with its answer. Only finished and stopped answers are here.
+@DataClassName('ChatExchangeRow')
+class ChatExchanges extends Table {
+  TextColumn get id => text()();
+  TextColumn get question => text()();
+  TextColumn get answer => text()();
+  BoolColumn get stopped => boolean()();
+  BoolColumn get isSample => boolean()();
+  DateTimeColumn get askedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Meals, MealItems, MealPhotos, ChatExchanges])
 class AppDatabase extends _$AppDatabase {
   new(super.e);
 
@@ -61,10 +76,13 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) => m.createTable(schema.chatExchanges),
+    ),
     // SQLite ignores foreign keys unless asked, and then a deleted meal
     // would leave its photo behind.
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

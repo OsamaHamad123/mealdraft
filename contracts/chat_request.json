@@ -1,0 +1,8 @@
+{
+  "question": "Which one was bigger?",
+  "history": [
+    { "role": "user", "text": "What did I eat today?" },
+    { "role": "assistant", "text": "Toast and lentil soup." }
+  ],
+  "journal": "Meals:\n- Toast (80-120 kcal)\n- Lentil soup (180-260 kcal)"
+}

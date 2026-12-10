@@ -7,7 +7,22 @@ export interface AiProvider {
     jpeg: Uint8Array,
     signal: AbortSignal,
   ): Promise<{ answer: MealAnswer; tokens: TokensUsed }>;
+
+  /** Pieces of the answer as they are written, then one `tokens` at the end. */
+  chat(question: ChatQuestion, signal: AbortSignal): AsyncIterable<ChatPiece>;
 }
+
+export type ChatTurn = { role: "user" | "assistant"; text: string };
+
+export type ChatQuestion = {
+  question: string;
+  /** The messages before it, oldest first. */
+  history: ChatTurn[];
+  /** The user's meals and totals, written by the app. */
+  journal: string;
+};
+
+export type ChatPiece = { text: string } | { tokens: TokensUsed };
 
 /** The AI was asked but gave nothing usable. It may still have cost tokens. */
 export class AiFailure extends Error {

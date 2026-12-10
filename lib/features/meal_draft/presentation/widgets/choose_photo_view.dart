@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mealdraft/core/error/failure.dart';
 import 'package:mealdraft/core/theme/enamel_colors.dart';
 import 'package:mealdraft/core/widgets/breakpoints.dart';
+import 'package:mealdraft/core/widgets/notice.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
 import 'package:mealdraft/features/meal_draft/presentation/cubit/draft_cubit.dart';
-import 'package:mealdraft/features/meal_draft/presentation/widgets/notice.dart';
 
 class ChoosePhotoView extends StatelessWidget {
   const new({this.problem, super.key});

@@ -1,5 +1,6 @@
+import { delay } from "@std/async/delay";
 import type { MealAnswer } from "../ai/meal_answer.ts";
-import type { AiProvider } from "../ai/provider.ts";
+import type { AiProvider, ChatPiece, ChatQuestion } from "../ai/provider.ts";
 
 /** Only the header of a JPEG. Enough, because the server never decodes it. */
 export function tinyJpeg(width = 800, height = 600): Uint8Array<ArrayBuffer> {
@@ -49,5 +50,27 @@ export class FakeAi implements AiProvider {
     return this.answer instanceof Error
       ? Promise.reject(this.answer)
       : Promise.resolve({ answer: this.answer, tokens: this.tokens });
+  }
+
+  asked: ChatQuestion[] = [];
+  signal?: AbortSignal;
+
+  /** An Error in the list breaks the answer at that point. */
+  pieces: (string | Error)[] = ["The lentil ", "soup, at 180–260 kcal."];
+  pauseMs = 0;
+
+  async *chat(
+    question: ChatQuestion,
+    signal: AbortSignal,
+  ): AsyncGenerator<ChatPiece> {
+    this.calls++;
+    this.asked.push(question);
+    this.signal = signal;
+    for (const piece of this.pieces) {
+      await delay(this.pauseMs, { signal });
+      if (piece instanceof Error) throw piece;
+      yield { text: piece };
+    }
+    yield { tokens: this.tokens };
   }
 }
