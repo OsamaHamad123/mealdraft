@@ -1,6 +1,6 @@
 # Mealdraft plan: AI photo food log (personal demo)
 
-Status: **approved by Osama** (2026-12-10). App code starts after he approves [ARCHITECTURE.md](ARCHITECTURE.md).
+Status: **approved by Osama** (2026-12-10). Built as described in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 1. Goal
 
@@ -112,6 +112,6 @@ When any limit is hit, the app switches to sample answers with a visible "Sample
 
 ## 11. Needs Osama
 
-1. OK on the architecture (concept and name are approved).
+1. ~~OK on concept, name and architecture~~ done on 2026-12-10.
 2. At feature 3: create the Gemini key himself and put it in the server secrets. Prepay ($5) only before the public link.
 3. Later, each asked separately: Supabase project, GitHub repository, Firebase Hosting project, anything on Upwork.

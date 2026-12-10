@@ -1,0 +1,65 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:mealdraft/core/widgets/page_frame.dart';
+import 'package:mealdraft/features/about/presentation/widgets/theme_mode_picker.dart';
+
+class AboutPage extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return PageFrame(
+      title: 'About',
+      maxWidth: 640,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _Section(
+            title: 'A personal demo',
+            body:
+                'Mealdraft shows how AI can fill a form from a photo inside a '
+                'Flutter app. It is not a product and was not made for a '
+                'client.',
+          ),
+          const _Section(
+            title: 'Calories are rough estimates',
+            body:
+                'A photo cannot show weight, oil or sugar. Check every number '
+                'yourself. Nothing here is medical or diet advice.',
+          ),
+          Text('Appearance', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
+          const ThemeModePicker(),
+          const SizedBox(height: 28),
+          OutlinedButton(
+            onPressed: () =>
+                showLicensePage(context: context, applicationName: 'Mealdraft'),
+            child: const Text('Open-source licences'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const new({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: text.titleLarge),
+          const SizedBox(height: 4),
+          Text(body, style: text.bodyLarge),
+        ],
+      ),
+    );
+  }
+}

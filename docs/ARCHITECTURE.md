@@ -1,6 +1,6 @@
 # Mealdraft: system architecture
 
-Status: **proposed, waiting for Osama's OK** (2026-12-10). Scope, screens and hours are in [PLAN.md](PLAN.md). This file says how it is built and why.
+Status: **approved by Osama** (2026-12-10). Scope, screens and hours are in [PLAN.md](PLAN.md). This file says how it is built and why.
 
 ## 1. What the architecture must achieve
 
@@ -43,13 +43,14 @@ presentation  ->  domain  <-  data
 Cubit, widgets    entities, interfaces    Drift, HTTP, sample
 ```
 
-Domain is pure Dart. Presentation never imports data. A test reads the imports and fails if someone breaks this.
+Domain is pure Dart. Presentation never imports data, and a feature may use only the *domain* of another feature. A test reads the imports and fails if someone breaks this.
 
 ```
 lib/
   main.dart
-  app/                 bootstrap, DI, router, theme
+  app/                 bootstrap, DI, router, shell
   core/
+    theme/             colours, text, light and dark
     error/             Failure, Result
     network/           ApiClient, SSE parser
     database/          AppDatabase, tables, migrations
@@ -165,7 +166,9 @@ Decode at max 1024 px with Flutter's native decoder, then encode a new JPEG from
 
 ### Dependencies
 
-Checked together on Flutter 3.47.2: `flutter_bloc` 9, `get_it` 9, `go_router` 18, `equatable` 3, `drift` 2.36, `drift_flutter` 0.3, `image_picker` 1.2, `image` 4, `http` 1.6, `uuid` 4, `shared_preferences` 2.5. Dev: `bloc_test` 10, `mocktail` 1, `very_good_analysis` 11.
+Checked together on Flutter 3.47.2: `flutter_bloc` 9, `get_it` 9, `go_router` 18, `equatable` 3, `drift` 2.36, `drift_flutter` 0.3, `image_picker` 1.2, `image` 4, `http` 1.6, `uuid` 4, `shared_preferences` 2.5, `material_ui` 1.13. Dev: `bloc_test` 10, `mocktail` 1, `very_good_analysis` 11.
+
+`material_ui` is Flutter's Material library in its own package. `go_router` 18 already uses it, and mixing it with the old `flutter/material.dart` would give two different `Theme` classes.
 
 Only Drift uses code generation. JSON and entities are written by hand: about 8 small classes don't justify `freezed`.
 

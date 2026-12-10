@@ -1,0 +1,13 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - "**/*.g.dart"
+    - android/**
+    - web/**
+
+linter:
+  rules:
+    # This is an app, not a package with a public API.
+    public_member_api_docs: false
