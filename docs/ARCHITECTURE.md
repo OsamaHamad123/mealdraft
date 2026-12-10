@@ -282,7 +282,7 @@ supabase functions deploy api --remote=xbpuiwqonircbgscebmr --use-api
 
 Checked on the deployed server, because the local one can't show these:
 
-- **Parallel use:** 8 calls at the same moment with a limit of 5: exactly 5 passed.
+- **Parallel use:** 8 calls at the same moment with a limit of 5: exactly 5 passed. Again with real photos: 6 at once with 3 uses left, 3 reached the AI and 3 were refused.
 - **Caller address:** Supabase sets `cf-connecting-ip` itself. A caller who sends a false one is refused, and a false `x-forwarded-for` is ignored.
 - **Refused uploads:** the gateway holds our answer until the upload is read, so `readBody` reads and drops the rest, up to 20 MB.
 

@@ -10,7 +10,7 @@ Calories are rough estimates. Nothing here is medical or diet advice.
 
 - [x] Project setup, theme (light and dark), navigation on phone and desktop, CI file
 - [x] Photo to editable form, with a fake AI (saved answers for the sample photos; meals are kept only until the app closes)
-- [ ] Server function with the real AI and cost limits (deployed; waiting for the AI key in the server secrets)
+- [x] Server function with the real AI and cost limits, deployed on Supabase
 - [ ] Saving and history, offline
 - [ ] Chat with streaming answers
 - [ ] Error, retry, limit and report states
