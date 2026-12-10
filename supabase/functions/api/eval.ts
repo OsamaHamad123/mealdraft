@@ -1,4 +1,5 @@
 // Scores the real AI on 12 photos. See eval/README.md.
+import { delay } from "@std/async/delay";
 import { gemini } from "./ai/gemini.ts";
 import type { MealAnswer } from "./ai/meal_answer.ts";
 import { AiFailure } from "./ai/provider.ts";
@@ -9,6 +10,8 @@ export type Case = {
   result: MealAnswer["result"][];
   /** Each entry must be found in an item name. "a|b" accepts either word. */
   find?: string[];
+  /** The form is only useful when the parts can be corrected one by one. */
+  minItems?: number;
   forbid?: string;
   kcal?: [number, number];
 };
@@ -26,6 +29,11 @@ export function problemsOf(expected: Case, answer: MealAnswer): string[] {
   const problems = (expected.find ?? [])
     .filter((words) => !has(words))
     .map((words) => `missing ${words}`);
+  if (items.length < (expected.minItems ?? 1)) {
+    problems.push(`only ${items.length} items`);
+  }
+  const doubts = items.filter((item) => item.doubt).length;
+  if (doubts > 2) problems.push(`${doubts} doubts`);
   if (expected.forbid && has(expected.forbid)) {
     problems.push("followed the text in the photo");
   }
@@ -52,9 +60,12 @@ if (import.meta.main) {
   );
   const ai = gemini(key);
   let passed = 0;
+  let unanswered = 0;
   const total = { input: 0, output: 0 };
 
-  for (const expected of cases) {
+  for (const [index, expected] of cases.entries()) {
+    // A free key allows only a few calls a minute.
+    if (index > 0) await delay(6000);
     const jpeg = await Deno.readFile(new URL(expected.photo, folder));
     const start = performance.now();
     let problems: string[];
@@ -75,6 +86,7 @@ if (import.meta.main) {
           .join(", ");
       }
     } catch (error) {
+      unanswered++;
       problems = [
         error instanceof AiFailure ? error.message : "no answer in time",
       ];
@@ -93,10 +105,12 @@ if (import.meta.main) {
   // Dollars per million tokens for gemini-3.5-flash-lite, December 2026.
   const cost = (total.input * 0.30 + total.output * 2.50) / 1_000_000;
   console.log(`\n${passed} of ${cases.length} passed`);
+  const wrong = cases.length - passed - unanswered;
+  console.log(`${wrong} wrong, ${unanswered} not answered by Google`);
   console.log(`${total.input} tokens in, ${total.output} out`);
   console.log(
     `$${cost.toFixed(4)} in total, $${
-      (cost / cases.length).toFixed(5)
+      (cost / Math.max(1, cases.length - unanswered)).toFixed(5)
     } per photo`,
   );
 }

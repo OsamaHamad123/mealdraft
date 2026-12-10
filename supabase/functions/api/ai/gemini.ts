@@ -1,4 +1,5 @@
 import { encodeBase64 } from "@std/encoding/base64";
+import { delay } from "@std/async/delay";
 import type { TokensUsed } from "../guards/quota.ts";
 import { mealSchema, parseMealAnswer } from "./meal_answer.ts";
 import { mealPrompt } from "./meal_prompt.ts";
@@ -12,6 +13,7 @@ export function gemini(
   apiKey: string,
   model = "gemini-3.5-flash-lite",
   send: typeof fetch = fetch,
+  retryDelayMs = 1000,
 ): AiProvider {
   return {
     async readMeal(jpeg, signal) {
@@ -46,12 +48,24 @@ export function gemini(
     body: unknown,
     signal: AbortSignal,
   ): Promise<{ text: string; tokens: TokensUsed }> {
-    const response = await send(endpoint, {
-      method: "POST",
-      headers: { "x-goog-api-key": apiKey, "content-type": "application/json" },
-      body: JSON.stringify(body),
-      signal,
-    });
+    const post = () =>
+      send(endpoint, {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": apiKey,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(body),
+        signal,
+      });
+    let response = await post();
+    if (response.status === 503) {
+      // Google was too busy and did no work, so asking once more is not paid
+      // twice. Every other problem is left to the user.
+      await response.body?.cancel();
+      await delay(retryDelayMs, { signal });
+      response = await post();
+    }
     if (!response.ok) {
       // The body may repeat our request, so only its short code is kept.
       const code = await response.json()

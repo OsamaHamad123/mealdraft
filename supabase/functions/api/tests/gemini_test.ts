@@ -59,6 +59,33 @@ Deno.test("asks Google to store nothing and caps the output", async () => {
   assertEquals(sent[0]!.url.includes("the-key"), false);
 });
 
+Deno.test("a busy Google is asked once more, and only once", async () => {
+  const good = reply('{"result":"not_food","name":"","items":[]}');
+  for (const busyTimes of [1, 2]) {
+    let calls = 0;
+    const send = (() => {
+      calls++;
+      return Promise.resolve(
+        calls <= busyTimes
+          ? Response.json({ error: { code: "service_unavailable" } }, {
+            status: 503,
+          })
+          : Response.json(good),
+      );
+    }) as typeof fetch;
+    const answer = gemini("k", "m", send, 0).readMeal(
+      tinyJpeg(),
+      AbortSignal.timeout(1000),
+    );
+    if (busyTimes === 1) {
+      assertEquals((await answer).answer, { result: "not_food" });
+    } else {
+      await assertRejects(() => answer, AiFailure, "HTTP 503");
+    }
+    assertEquals(calls, 2);
+  }
+});
+
 Deno.test("every bad reply becomes an AiFailure", async (t) => {
   const cases: [string, unknown, number, string][] = [
     [
