@@ -214,6 +214,9 @@ class _Fields extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
+          // With a button it would stay until tapped, over the page.
+          persist: false,
+          duration: const Duration(seconds: 8),
           content: Text(
             item.hasName ? 'Removed ${item.name.trim()}' : 'Removed the item',
           ),
@@ -246,11 +249,13 @@ class _TimeButton extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final now = DateTime.now();
+    final lastYear = DateTime(now.year - 1);
     final date = await showDatePicker(
       context: context,
       initialDate: time,
-      firstDate: DateTime(now.year - 1),
-      lastDate: now,
+      // The picker refuses a day outside its range, also an old saved one.
+      firstDate: time.year < now.year ? DateTime(time.year - 1) : lastYear,
+      lastDate: time.isAfter(now) ? time : now,
     );
     if (date == null || !context.mounted) return;
     final clock = await showTimePicker(
@@ -273,7 +278,7 @@ class _SaveBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final problem = state.saveFailed
-        ? 'The meal was not saved. Try again.'
+        ? 'That did not work. Nothing was changed. Try again.'
         : state.showErrors && !state.draft.isValid
         ? 'Some fields above need your attention.'
         : null;
@@ -308,7 +313,11 @@ class _SaveBar extends StatelessWidget {
                     onPressed: state.isSaving
                         ? null
                         : context.read<DraftCubit>().save,
-                    child: Text(state.isSaving ? 'Saving' : 'Save meal'),
+                    child: Text(switch ((state.isSaving, state.isNew)) {
+                      (true, _) => 'Saving',
+                      (_, true) => 'Save meal',
+                      (_, false) => 'Save changes',
+                    }),
                   ),
                 ),
               ),

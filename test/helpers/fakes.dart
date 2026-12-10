@@ -10,6 +10,8 @@ import 'package:mealdraft/features/journal/domain/meal_repository.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_analyzer.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
 
+import 'in_memory_meal_repository.dart';
+
 /// The smallest real picture: one pixel.
 final Uint8List onePixel = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8Dwn4EIAAgy'
@@ -71,7 +73,8 @@ class FakePhotoSource implements MealPhotoSource {
       Ok(MealPhoto(onePixel, sample: sample));
 }
 
-class RecordingMealRepository implements MealRepository {
+/// Also remembers what was saved, and can be slow or fail.
+class RecordingMealRepository extends InMemoryMealRepository {
   final saved = <Meal>[];
   Uint8List? savedPhoto;
   bool fails = false;
@@ -85,12 +88,10 @@ class RecordingMealRepository implements MealRepository {
     if (fails) return const Err(Unexpected());
     saved.add(meal);
     savedPhoto = photo;
-    return const Ok(null);
+    return await super.save(meal, photo: photo);
   }
 
   @override
-  Stream<List<Meal>> watchDay(DateTime day) => Stream.value(saved);
-
-  @override
-  Future<Uint8List?> photoOf(String mealId) async => savedPhoto;
+  Future<Result<DeletedMeal?>> delete(String id) async =>
+      fails ? const Err(Unexpected()) : await super.delete(id);
 }

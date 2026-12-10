@@ -29,7 +29,9 @@ class AboutPage extends StatelessWidget {
           const _Section(
             title: 'Your photos and meals',
             body:
-                'Meals stay on this device. When the live AI is on, a photo '
+                'Meals stay on this device. On the web they stay in '
+                'this browser, and clearing its data deletes them. When the '
+                'live AI is on, a photo '
                 'you choose is sent through our server to Google to write the '
                 'draft. Its location and camera details are removed first. '
                 'We do not keep it. Google may keep short logs to detect '

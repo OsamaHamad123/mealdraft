@@ -5,10 +5,16 @@ import 'package:mealdraft/core/widgets/calorie_text.dart';
 import 'package:mealdraft/features/journal/domain/meal.dart';
 
 class MealTile extends StatefulWidget {
-  const new({required this.meal, required this.loadPhoto, super.key});
+  const new({
+    required this.meal,
+    required this.loadPhoto,
+    required this.onTap,
+    super.key,
+  });
 
   final Meal meal;
   final Future<Uint8List?> Function() loadPhoto;
+  final VoidCallback onTap;
 
   @override
   State<MealTile> createState() => _MealTileState();
@@ -28,7 +34,9 @@ class _MealTileState extends State<MealTile> {
       color: theme.colorScheme.onSurfaceVariant,
     );
 
-    return MergeSemantics(
+    return InkWell(
+      onTap: widget.onTap,
+      borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(

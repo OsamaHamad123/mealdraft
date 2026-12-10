@@ -9,9 +9,9 @@ Calories are rough estimates. Nothing here is medical or diet advice.
 ## Status
 
 - [x] Project setup, theme (light and dark), navigation on phone and desktop, CI file
-- [x] Photo to editable form, with a fake AI (saved answers for the sample photos; meals are kept only until the app closes)
+- [x] Photo to editable form, with a fake AI (saved answers for the sample photos)
 - [x] Server function with the real AI and cost limits, deployed on Supabase
-- [ ] Saving and history, offline
+- [x] Saving and history on the device, offline: edit, delete, undo
 - [ ] Chat with streaming answers
 - [ ] Error, retry, limit and report states
 - [ ] Web link, APK, screenshots and video
@@ -54,6 +54,8 @@ Without a Gemini key in `supabase/functions/.env`, the local server gives every 
 
 - [docs/PLAN.md](docs/PLAN.md): scope, cost limits, risks
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): layers, server, security, decisions
+
+After changing a table in `lib/core/database`, run `dart run build_runner build`, raise `schemaVersion`, then `dart run drift_dev make-migrations`.
 
 `test/architecture` fails the build if a layer imports something it should not.
 

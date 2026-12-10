@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:mealdraft/core/error/failure.dart';
+import 'package:mealdraft/features/journal/domain/meal_repository.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_draft.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
 
@@ -56,9 +57,20 @@ final class AnalysisStopped extends DraftState {
   List<Object?> get props => [photo, reason, resetsAt];
 }
 
+/// Reading a saved meal from the device.
+final class OpeningMeal extends DraftState {
+  const new();
+}
+
+/// An old link, or a meal that was deleted in another tab.
+final class MealMissing extends DraftState {
+  const new();
+}
+
 final class EditingDraft extends DraftState {
   const new(
     this.draft, {
+    this.mealId,
     this.photo,
     this.isSample = false,
     this.showErrors = false,
@@ -68,8 +80,13 @@ final class EditingDraft extends DraftState {
   });
 
   final MealDraft draft;
+
+  /// Set when this meal is already saved.
+  final String? mealId;
   final MealPhoto? photo;
   final bool isSample;
+
+  bool get isNew => mealId == null;
 
   /// Off until the first save, so nobody is scolded while still typing.
   final bool showErrors;
@@ -87,6 +104,7 @@ final class EditingDraft extends DraftState {
     bool? isChanged,
   }) => EditingDraft(
     draft ?? this.draft,
+    mealId: mealId,
     photo: photo,
     isSample: isSample,
     showErrors: showErrors ?? this.showErrors,
@@ -98,6 +116,7 @@ final class EditingDraft extends DraftState {
   @override
   List<Object?> get props => [
     draft,
+    mealId,
     photo,
     isSample,
     showErrors,
@@ -108,5 +127,20 @@ final class EditingDraft extends DraftState {
 }
 
 final class DraftSaved extends DraftState {
-  const new();
+  const new({required this.isNew});
+
+  final bool isNew;
+
+  @override
+  List<Object?> get props => [isNew];
+}
+
+final class DraftDeleted extends DraftState {
+  const new(this.deleted);
+
+  /// Kept so the user can undo. Null when the meal was already gone.
+  final DeletedMeal? deleted;
+
+  @override
+  List<Object?> get props => [deleted];
 }

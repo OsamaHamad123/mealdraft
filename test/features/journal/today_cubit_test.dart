@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mealdraft/features/journal/data/in_memory_meal_repository.dart';
 import 'package:mealdraft/features/journal/domain/calorie_range.dart';
 import 'package:mealdraft/features/journal/domain/meal.dart';
 import 'package:mealdraft/features/journal/presentation/cubit/today_cubit.dart';
+
+import '../../helpers/in_memory_meal_repository.dart';
 
 void main() {
   Meal meal(String id, DateTime time) => Meal(

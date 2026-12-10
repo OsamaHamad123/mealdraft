@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mealdraft/core/error/failure.dart';
 import 'package:mealdraft/core/error/result.dart';
@@ -83,6 +85,33 @@ class DraftCubit extends Cubit<DraftState> {
     PhotoAccessDenied() ||
     Unexpected() => AnalysisStopped(photo, StopReason.unexpected),
   };
+
+  /// Opens a saved meal in the same form.
+  Future<void> openMeal(String id) async {
+    final run = ++_run;
+    emit(const OpeningMeal());
+    final result = await _meals.find(id);
+    final photo = result is Ok<Meal?> ? await _readPhoto(id) : null;
+    if (isClosed || run != _run) return;
+    emit(switch (result) {
+      Ok(value: final meal?) => EditingDraft(
+        MealDraft.fromMeal(meal),
+        mealId: id,
+        photo: photo == null ? null : MealPhoto(photo),
+        isSample: meal.origin == MealOrigin.sample,
+      ),
+      Ok() || Err() => const MealMissing(),
+    });
+  }
+
+  /// A meal without its picture is still worth opening.
+  Future<Uint8List?> _readPhoto(String id) async {
+    try {
+      return await _meals.photoOf(id);
+    } on Exception {
+      return null;
+    }
+  }
 
   MealDraft _draftFrom(SuggestedMeal meal, MealOrigin origin) {
     final now = _now();
@@ -193,13 +222,36 @@ class DraftCubit extends Cubit<DraftState> {
     final saving = editing.copyWith(isSaving: true, saveFailed: false);
     emit(saving);
     final result = await _meals.save(
-      editing.draft.toMeal(_newId()),
-      photo: editing.photo?.jpeg,
+      editing.draft.toMeal(editing.mealId ?? _newId()),
+      // A saved meal keeps the photo it has.
+      photo: editing.isNew ? editing.photo?.jpeg : null,
     );
     if (isClosed) return;
     emit(switch (result) {
-      Ok() => const DraftSaved(),
+      Ok() => DraftSaved(isNew: editing.isNew),
       Err() => saving.copyWith(isSaving: false, saveFailed: true),
     });
+  }
+
+  Future<void> delete() async {
+    final editing = state;
+    if (editing is! EditingDraft || editing.isSaving) return;
+    final id = editing.mealId;
+    if (id == null) return;
+
+    final deleting = editing.copyWith(isSaving: true, saveFailed: false);
+    emit(deleting);
+    final result = await _meals.delete(id);
+    if (isClosed) return;
+    emit(switch (result) {
+      Ok(value: final deleted) => DraftDeleted(deleted),
+      Err() => deleting.copyWith(isSaving: false, saveFailed: true),
+    });
+  }
+
+  /// Undo. It works after the page is closed, so it changes no state here.
+  Future<bool> restore(DeletedMeal deleted) async {
+    final result = await _meals.save(deleted.meal, photo: deleted.photo);
+    return result is Ok;
   }
 }

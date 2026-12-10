@@ -2,14 +2,16 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:mealdraft/core/database/app_database.dart';
 import 'package:mealdraft/core/image/photo_processor.dart';
 import 'package:mealdraft/core/network/api_client.dart';
 import 'package:mealdraft/core/network/api_config.dart';
 import 'package:mealdraft/core/network/install_id.dart';
 import 'package:mealdraft/core/theme/theme_cubit.dart';
 import 'package:mealdraft/core/theme/theme_mode_store.dart';
-import 'package:mealdraft/features/journal/data/in_memory_meal_repository.dart';
+import 'package:mealdraft/features/journal/data/drift_meal_repository.dart';
 import 'package:mealdraft/features/journal/domain/meal_repository.dart';
+import 'package:mealdraft/features/journal/presentation/cubit/history_cubit.dart';
 import 'package:mealdraft/features/journal/presentation/cubit/today_cubit.dart';
 import 'package:mealdraft/features/meal_draft/data/device_meal_photo_source.dart';
 import 'package:mealdraft/features/meal_draft/data/remote_meal_analyzer.dart';
@@ -32,7 +34,8 @@ Future<void> configureDependencies() async {
 
   getIt
     ..registerSingleton<ThemeModeStore>(PreferencesThemeModeStore(preferences))
-    ..registerLazySingleton<MealRepository>(InMemoryMealRepository.new)
+    ..registerLazySingleton(AppDatabase.open)
+    ..registerLazySingleton<MealRepository>(() => DriftMealRepository(getIt()))
     ..registerLazySingleton(() => _mealAnalyzer(preferences))
     ..registerLazySingleton<MealPhotoSource>(
       () => DeviceMealPhotoSource(
@@ -65,6 +68,7 @@ void registerCubits() {
   getIt
     ..registerLazySingleton(() => ThemeCubit(getIt()))
     ..registerFactory(() => TodayCubit(getIt()))
+    ..registerFactory(() => HistoryCubit(getIt()))
     ..registerFactory(
       () => DraftCubit(
         photos: getIt(),

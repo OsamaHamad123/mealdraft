@@ -75,6 +75,25 @@ class MealDraft extends Equatable {
     this.note = '',
   });
 
+  /// A saved meal, opened again to change it.
+  factory fromMeal(Meal meal) => MealDraft(
+    name: meal.name,
+    type: meal.type,
+    eatenAt: meal.eatenAt,
+    origin: meal.origin,
+    note: meal.note,
+    items: [
+      for (final item in meal.items)
+        DraftItem(
+          id: item.id,
+          name: item.name,
+          portion: item.portion,
+          low: item.calories.low,
+          high: item.calories.high,
+        ),
+    ],
+  );
+
   final String name;
   final MealType type;
   final DateTime eatenAt;

@@ -8,16 +8,30 @@ import 'package:mealdraft/core/widgets/breakpoints.dart';
 class PageFrame extends StatelessWidget {
   const new({
     required this.title,
-    required this.child,
+    required Widget this.child,
     this.subtitle,
     this.centered = false,
     this.maxWidth = 960,
     super.key,
-  });
+  }) : itemCount = 0,
+       itemBuilder = null;
+
+  /// For long content: builds only the items on the screen.
+  const new list({
+    required this.title,
+    required this.itemCount,
+    required IndexedWidgetBuilder this.itemBuilder,
+    this.maxWidth = 960,
+    super.key,
+  }) : subtitle = null,
+       child = null,
+       centered = false;
 
   final String title;
   final String? subtitle;
-  final Widget child;
+  final Widget? child;
+  final int itemCount;
+  final IndexedWidgetBuilder? itemBuilder;
   final bool centered;
   final double maxWidth;
 
@@ -28,6 +42,26 @@ class PageFrame extends StatelessWidget {
       horizontal: wide ? 40 : 20,
       vertical: wide ? 32 : 20,
     );
+
+    if (itemBuilder case final itemBuilder?) {
+      return SafeArea(
+        child: ListView.builder(
+          padding: padding,
+          itemCount: itemCount + 1,
+          itemBuilder: (context, index) => Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: SizedBox(
+                width: double.infinity,
+                child: index == 0
+                    ? _Header(title: title)
+                    : itemBuilder(context, index - 1),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return SafeArea(
       child: LayoutBuilder(
@@ -48,7 +82,7 @@ class PageFrame extends StatelessWidget {
                     : MainAxisAlignment.start,
                 children: [
                   _Header(title: title, subtitle: subtitle),
-                  if (centered) Center(child: child) else child,
+                  if (centered) Center(child: child) else child!,
                   const SizedBox.shrink(),
                 ],
               ),

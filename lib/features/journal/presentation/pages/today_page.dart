@@ -8,13 +8,16 @@ import 'package:mealdraft/core/widgets/empty_message.dart';
 import 'package:mealdraft/core/widgets/enamel_plate.dart';
 import 'package:mealdraft/core/widgets/page_frame.dart';
 import 'package:mealdraft/features/journal/domain/calorie_range.dart';
+import 'package:mealdraft/features/journal/presentation/cubit/load_status.dart';
 import 'package:mealdraft/features/journal/presentation/cubit/today_cubit.dart';
+import 'package:mealdraft/features/journal/presentation/widgets/load_failed.dart';
 import 'package:mealdraft/features/journal/presentation/widgets/meal_tile.dart';
 
 class TodayPage extends StatefulWidget {
-  const new({required this.onAddMeal, super.key});
+  const new({required this.onAddMeal, required this.onOpenMeal, super.key});
 
   final VoidCallback onAddMeal;
+  final ValueChanged<String> onOpenMeal;
 
   @override
   State<TodayPage> createState() => _TodayPageState();
@@ -40,6 +43,18 @@ class _TodayPageState extends State<TodayPage> {
   @override
   Widget build(BuildContext context) {
     final today = context.watch<TodayCubit>().state;
+    if (today.status != LoadStatus.ready) {
+      return PageFrame(
+        title: 'Today',
+        subtitle: MaterialLocalizations.of(context).formatFullDate(today.day),
+        centered: true,
+        // Reading the device takes a moment. An empty plate would be a lie.
+        child: today.status == LoadStatus.failed
+            ? const LoadFailed()
+            : const SizedBox.shrink(),
+      );
+    }
+
     final twoColumns = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
     final isEmpty = today.meals.isEmpty;
     final plateSize = switch ((twoColumns, isEmpty)) {
@@ -52,7 +67,11 @@ class _TodayPageState extends State<TodayPage> {
     final plate = _TotalPlate(today.calories, size: plateSize);
     final side = isEmpty
         ? _EmptyDay(onAddMeal: widget.onAddMeal, alignStart: twoColumns)
-        : _Meals(today, onAddMeal: widget.onAddMeal);
+        : _Meals(
+            today,
+            onAddMeal: widget.onAddMeal,
+            onOpenMeal: widget.onOpenMeal,
+          );
 
     return PageFrame(
       title: 'Today',
@@ -126,10 +145,11 @@ class _EmptyDay extends StatelessWidget {
 }
 
 class _Meals extends StatelessWidget {
-  const new(this.today, {required this.onAddMeal});
+  const new(this.today, {required this.onAddMeal, required this.onOpenMeal});
 
   final TodayState today;
   final VoidCallback onAddMeal;
+  final ValueChanged<String> onOpenMeal;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +162,7 @@ class _Meals extends StatelessWidget {
             key: ValueKey(meal.id),
             meal: meal,
             loadPhoto: () => cubit.photoOf(meal.id),
+            onTap: () => onOpenMeal(meal.id),
           ),
         const SizedBox(height: 16),
         _AddButton(onPressed: onAddMeal),

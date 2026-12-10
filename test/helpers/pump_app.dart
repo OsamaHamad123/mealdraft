@@ -4,12 +4,12 @@ import 'package:mealdraft/app/app.dart';
 import 'package:mealdraft/app/di.dart';
 import 'package:mealdraft/app/router.dart';
 import 'package:mealdraft/core/theme/theme_mode_store.dart';
-import 'package:mealdraft/features/journal/data/in_memory_meal_repository.dart';
 import 'package:mealdraft/features/journal/domain/meal_repository.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_analyzer.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
 
 import 'fakes.dart';
+import 'in_memory_meal_repository.dart';
 
 const phone = Size(375, 812);
 const smallPhone = Size(320, 568);

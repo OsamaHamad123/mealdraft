@@ -125,7 +125,6 @@ erDiagram
     text type
     datetime eaten_at
     text note
-    text status "draft or saved"
     text origin "ai, sample or manual"
   }
   MEAL_ITEMS {
@@ -152,9 +151,12 @@ erDiagram
 ```
 
 - Photos have their own table, so lists load without reading images.
-- `status = draft` is saved as the user types. If Android closes the app while the camera is open, nothing is lost (`retrieveLostData` recovers the photo).
+- If Android closes the app while the camera is open, `retrieveLostData` recovers the photo. A half-typed form is not saved; that was planned and left out, because filling it again takes seconds.
+- Editing opens the saved meal in the same form as a new one. Delete has no question first, because Undo brings back the meal and its photo.
+- `drift_schemas/` keeps every version of the tables, so a migration can be tested from each old one.
 - Drift streams update Today, History and totals automatically after a save.
-- On the web the data lives in the browser, which may clear it. The About page says so.
+- On the web the data lives in the browser, which may clear it. The About page says so. `web/drift_worker.js` and `web/sqlite3.wasm` are copied from the drift package; a test fails if they are from another version.
+- Android backup is off, so meals and photos don't go to Google Drive.
 
 ### Photo processing
 
@@ -162,7 +164,7 @@ Decode at max 1024 px with Flutter's native decoder, then encode a new JPEG from
 
 ### Navigation and layout
 
-`go_router` with a shell of 4 tabs: Today, History, Chat, About. Capture and Draft open above it. Real URLs, so a client can share `/chat`. Below 600 px: bottom bar. Above: side rail. From 1024 px: list and detail side by side.
+`go_router` with a shell of 4 tabs: Today, History, Chat, About. Capture and Draft open above it. Real URLs, so a client can share `/chat`. Below 600 px: bottom bar. Above: side rail. From 1024 px: Today and the form use two columns. Opening a meal changes the address, so the browser's back button closes it.
 
 ### Dependencies
 
@@ -335,4 +337,4 @@ Three assumptions get a small test before we build on them:
 
 1. Gemini accepts an inline photo together with a JSON schema in one call (feature 3, first hour).
 2. Streaming reaches Flutter web word by word through Supabase (feature 5, first hour).
-3. Drift keeps data after reload in Chrome and Safari (feature 4, first hour).
+3. Drift keeps data after reload in Chrome and Safari (feature 4, first hour). **Chrome engine: proven.** Safari: not tested, we have no Mac.
