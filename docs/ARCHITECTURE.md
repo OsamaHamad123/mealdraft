@@ -273,6 +273,19 @@ Chosen with `--dart-define-from-file`. App config holds only the server address 
 
 Local server tests run the same SQL in PGlite (Postgres inside Node) instead of Docker images, because drive C has little space.
 
+Deploying the server, by hand:
+
+```
+supabase db push --remote=xbpuiwqonircbgscebmr
+supabase functions deploy api --remote=xbpuiwqonircbgscebmr --use-api
+```
+
+Checked on the deployed server, because the local one can't show these:
+
+- **Parallel use:** 8 calls at the same moment with a limit of 5: exactly 5 passed.
+- **Caller address:** Supabase sets `cf-connecting-ip` itself. A caller who sends a false one is refused, and a false `x-forwarded-for` is ignored.
+- **Refused uploads:** the gateway holds our answer until the upload is read, so `readBody` reads and drops the rest, up to 20 MB.
+
 ## 7. Testing
 
 | Level | What | About |

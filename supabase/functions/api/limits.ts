@@ -10,3 +10,6 @@ export const maxPhotoSide = 1024;
 
 /** Below the app's own 30 s, so the user gets our answer, not a cut line. */
 export const aiTimeoutMs = 25_000;
+
+/** How much of a refused upload is read and dropped before giving up. */
+export const maxDroppedBytes = 20 * 1024 * 1024;

@@ -1,12 +1,17 @@
 import { Hono } from "hono";
-import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { AiFailure, type AiProvider } from "./ai/provider.ts";
 import { errorResponse } from "./errors.ts";
+import { readBody } from "./guards/body.ts";
 import { dailyHash, installIdOf, ipOf, nextReset } from "./guards/caller.ts";
 import { jpegSize } from "./guards/jpeg.ts";
 import type { Caller, Quota, QuotaDecision } from "./guards/quota.ts";
-import { aiTimeoutMs, maxPhotoBytes, maxPhotoSide } from "./limits.ts";
+import {
+  aiTimeoutMs,
+  maxDroppedBytes,
+  maxPhotoBytes,
+  maxPhotoSide,
+} from "./limits.ts";
 
 export type Dependencies = {
   quota: Quota;
@@ -25,6 +30,13 @@ export function createApp(deps: Dependencies) {
   const log = deps.log ?? console.error;
 
   const app = new Hono<{ Variables: { caller: Caller } }>().basePath("/api");
+
+  // A refusal that leaves the upload unread would hang. See readBody.
+  app.use(async (c, next) => {
+    await next();
+    await readBody(c.req.raw, { maxBytes: 0, maxDropped: maxDroppedBytes })
+      .catch(() => null);
+  });
 
   app.use(cors({
     origin: (origin) => deps.allowedOrigins.includes(origin) ? origin : null,
@@ -67,14 +79,12 @@ export function createApp(deps: Dependencies) {
 
   app.post(
     "/v1/analyze",
-    // Stops reading at the limit, so a huge upload never fills the memory.
-    bodyLimit({
-      maxSize: maxPhotoBytes,
-      onError: (c) => errorResponse(c, "photo_rejected"),
-    }),
     async (c) => {
-      const jpeg = new Uint8Array(await c.req.arrayBuffer());
-      const size = jpegSize(jpeg);
+      const jpeg = await readBody(c.req.raw, {
+        maxBytes: maxPhotoBytes,
+        maxDropped: maxDroppedBytes,
+      });
+      const size = jpeg && jpegSize(jpeg);
       if (!size || Math.max(size.width, size.height) > maxPhotoSide) {
         return errorResponse(c, "photo_rejected");
       }

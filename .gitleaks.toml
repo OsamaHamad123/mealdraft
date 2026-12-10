@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+# Publishable keys ship inside every copy of the app. Secret ones are still caught.
+[[allowlists]]
+description = "Supabase publishable keys"
+regexTarget = "match"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']

@@ -10,7 +10,7 @@ Calories are rough estimates. Nothing here is medical or diet advice.
 
 - [x] Project setup, theme (light and dark), navigation on phone and desktop, CI file
 - [x] Photo to editable form, with a fake AI (saved answers for the sample photos; meals are kept only until the app closes)
-- [ ] Server function with the real AI and cost limits (works on this computer with the real AI; not deployed yet)
+- [ ] Server function with the real AI and cost limits (deployed; waiting for the AI key in the server secrets)
 - [ ] Saving and history, offline
 - [ ] Chat with streaming answers
 - [ ] Error, retry, limit and report states
@@ -45,6 +45,8 @@ and in a second terminal:
 ```
 flutter run -d chrome --web-port 8123 --dart-define-from-file=config/local.json
 ```
+
+`config/live.json` points at the deployed server instead. The key in it is the publishable one, which every copy of the app contains; the database refuses it.
 
 Without a Gemini key in `supabase/functions/.env`, the local server gives every photo the same fake answer. Server tests: `deno task test`. AI evaluation: [eval/README.md](eval/README.md).
 
