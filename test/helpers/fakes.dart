@@ -1,0 +1,93 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:mealdraft/core/error/failure.dart';
+import 'package:mealdraft/core/error/result.dart';
+import 'package:mealdraft/features/journal/domain/calorie_range.dart';
+import 'package:mealdraft/features/journal/domain/meal.dart';
+import 'package:mealdraft/features/journal/domain/meal_repository.dart';
+import 'package:mealdraft/features/meal_draft/domain/meal_analyzer.dart';
+import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
+
+/// The smallest real picture: one pixel.
+final Uint8List onePixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8Dwn4EIAAgy'
+  'Av+Y2Gg/AAAAAElFTkSuQmCC',
+);
+
+const soup = SuggestedMeal(
+  name: 'Lentil soup',
+  items: [
+    SuggestedItem(
+      name: 'Soup',
+      portion: '1 bowl',
+      calories: CalorieRange(180, 260),
+      doubt: 'The bowl hides how deep it is.',
+    ),
+    SuggestedItem(
+      name: 'Bread',
+      portion: '1 slice',
+      calories: CalorieRange(80, 110),
+    ),
+  ],
+);
+
+/// Answers only when the test says so, so a test can look at the wait.
+class FakeMealAnalyzer implements MealAnalyzer {
+  final calls = <Completer<Result<MealAnalysis>>>[];
+  Result<MealAnalysis>? answer;
+
+  @override
+  Future<Result<MealAnalysis>> analyze(MealPhoto photo) {
+    final call = Completer<Result<MealAnalysis>>();
+    calls.add(call);
+    if (answer case final answer?) call.complete(answer);
+    return call.future;
+  }
+}
+
+class FakePhotoSource implements MealPhotoSource {
+  Result<MealPhoto?> next = Ok(MealPhoto(onePixel));
+  MealPhoto? lost;
+
+  @override
+  bool hasCamera = true;
+
+  @override
+  Future<Result<MealPhoto?>> takePhoto() async => next;
+
+  @override
+  Future<Result<MealPhoto?>> chooseFromGallery() async => next;
+
+  @override
+  Future<MealPhoto?> recoverLostPhoto() async => lost;
+
+  @override
+  Future<Result<MealPhoto>> openSample(SamplePhoto sample) async =>
+      Ok(MealPhoto(onePixel, sample: sample));
+}
+
+class RecordingMealRepository implements MealRepository {
+  final saved = <Meal>[];
+  Uint8List? savedPhoto;
+  bool fails = false;
+
+  /// When set, saving waits for it. Used to tap twice while saving.
+  Completer<void>? gate;
+
+  @override
+  Future<Result<void>> save(Meal meal, {Uint8List? photo}) async {
+    await gate?.future;
+    if (fails) return const Err(Unexpected());
+    saved.add(meal);
+    savedPhoto = photo;
+    return const Ok(null);
+  }
+
+  @override
+  Stream<List<Meal>> watchDay(DateTime day) => Stream.value(saved);
+
+  @override
+  Future<Uint8List?> photoOf(String mealId) async => savedPhoto;
+}

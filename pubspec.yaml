@@ -15,14 +15,19 @@ dependencies:
     sdk: flutter
   get_it: ^9.3.0
   go_router: ^18.2.0
+  image: ^4.13.1
+  image_picker: ^1.2.4
   material_ui: ^1.13.0
   shared_preferences: ^2.5.6
+  uuid: ^4.7.0
 
 dev_dependencies:
   bloc_test: ^10.0.1
   flutter_test:
     sdk: flutter
+  image_picker_platform_interface: ^2.11.2
   mocktail: ^1.0.5
+  plugin_platform_interface: ^2.1.8
   shared_preferences_platform_interface: ^2.4.2
   very_good_analysis: ^11.0.0
 
@@ -30,6 +35,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/OFL-Barlow.txt
+    - assets/samples/breakfast.jpg
+    - assets/samples/curry.jpg
+    - assets/samples/earbuds.jpg
+    - assets/samples/spaghetti.jpg
   fonts:
     - family: Barlow
       fonts:

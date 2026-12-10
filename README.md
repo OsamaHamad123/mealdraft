@@ -9,7 +9,7 @@ Calories are rough estimates. Nothing here is medical or diet advice.
 ## Status
 
 - [x] Project setup, theme (light and dark), navigation on phone and desktop, CI file
-- [ ] Photo to editable form, with a fake AI
+- [x] Photo to editable form, with a fake AI (saved answers for the sample photos; meals are kept only until the app closes)
 - [ ] Server function with the real AI and cost limits
 - [ ] Saving and history, offline
 - [ ] Chat with streaming answers
@@ -40,4 +40,4 @@ node tool/serve_web.mjs
 
 `test/architecture` fails the build if a layer imports something it should not.
 
-Fonts: Barlow, under the SIL Open Font License.
+Fonts: Barlow, under the SIL Open Font License. Sample photos: CC0, sources in [assets/samples/SOURCES.md](assets/samples/SOURCES.md).

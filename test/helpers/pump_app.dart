@@ -3,8 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mealdraft/app/app.dart';
 import 'package:mealdraft/app/di.dart';
 import 'package:mealdraft/app/router.dart';
-import 'package:mealdraft/core/theme/theme_cubit.dart';
 import 'package:mealdraft/core/theme/theme_mode_store.dart';
+import 'package:mealdraft/features/journal/data/in_memory_meal_repository.dart';
+import 'package:mealdraft/features/journal/domain/meal_repository.dart';
+import 'package:mealdraft/features/meal_draft/domain/meal_analyzer.dart';
+import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
+
+import 'fakes.dart';
 
 const phone = Size(375, 812);
 const smallPhone = Size(320, 568);
@@ -29,6 +34,9 @@ extension PumpApp on WidgetTester {
     ThemeMode themeMode = ThemeMode.light,
     double textScale = 1,
     String location = AppRoutes.today,
+    FakeMealAnalyzer? analyzer,
+    FakePhotoSource? photos,
+    MealRepository? meals,
   }) async {
     view
       ..physicalSize = size
@@ -41,7 +49,10 @@ extension PumpApp on WidgetTester {
     final store = FakeThemeModeStore(themeMode);
     getIt
       ..registerSingleton<ThemeModeStore>(store)
-      ..registerLazySingleton(() => ThemeCubit(getIt()));
+      ..registerSingleton<MealRepository>(meals ?? InMemoryMealRepository())
+      ..registerSingleton<MealAnalyzer>(analyzer ?? FakeMealAnalyzer())
+      ..registerSingleton<MealPhotoSource>(photos ?? FakePhotoSource());
+    registerCubits();
 
     await pumpWidget(MealdraftApp(initialLocation: location));
     await pumpAndSettle();
