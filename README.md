@@ -13,7 +13,7 @@ Calories are rough estimates. Nothing here is medical or diet advice.
 - [x] Server function with the real AI and cost limits, deployed on Supabase
 - [x] Saving and history on the device, offline: edit, delete, undo
 - [x] Chat about the saved meals: streaming answers, stop, suggested questions that also work without AI
-- [ ] Error, retry, limit and report states
+- [x] Error, retry and limit states, "Report this answer", and the AI uses left today
 - [ ] Web link, APK, screenshots and video
 
 ## Run it

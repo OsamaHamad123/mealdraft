@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mealdraft/core/error/failure.dart';
+import 'package:mealdraft/core/error/result.dart';
+import 'package:mealdraft/core/report/answer_reporter.dart';
 import 'package:mealdraft/features/chat/domain/chat_exchange.dart';
 import 'package:mealdraft/features/chat/domain/meal_chat.dart';
 import 'package:mealdraft/features/chat/presentation/cubit/chat_cubit.dart';
 
 import '../../helpers/chat_fakes.dart';
+import '../../helpers/fakes.dart';
 import '../../helpers/in_memory_meal_repository.dart';
 import '../../helpers/meals.dart';
 
@@ -13,6 +16,7 @@ void main() {
   late InMemoryChatRepository saved;
   late InMemoryMealRepository meals;
   late ChatCubit cubit;
+  late FakeAnswerReporter reporter;
   final now = DateTime(2026, 12, 10, 12);
 
   Future<ChatCubit> open() async {
@@ -21,6 +25,7 @@ void main() {
       chat: chat,
       saved: saved,
       meals: meals,
+      reporter: reporter,
       newId: () => 'id${id++}',
       now: () => now,
     );
@@ -30,6 +35,7 @@ void main() {
 
   setUp(() async {
     chat = FakeMealChat();
+    reporter = FakeAnswerReporter();
     saved = InMemoryChatRepository();
     meals = InMemoryMealRepository();
     await meals.save(aMeal('Apple pie', at: now));
@@ -173,5 +179,44 @@ void main() {
     cubit.ask('Why?');
     await cubit.close();
     expect(chat.isCancelled, isTrue);
+  });
+
+  test('only a live answer can be reported, once it has words', () async {
+    cubit.ask('What did I eat?');
+    expect(cubit.canReport(last()), isFalse);
+    await chat.write('Apple pie.');
+    expect(cubit.canReport(last()), isFalse);
+    await chat.finish();
+    expect(cubit.canReport(last()), isTrue);
+    expect(cubit.canReport(last().copyWith(isSample: true)), isFalse);
+    reporter.isAvailable = false;
+    expect(cubit.canReport(last()), isFalse);
+  });
+
+  test('a report sends the answer without the question', () async {
+    cubit.ask('What did I eat?');
+    await chat.write('Apple pie.');
+    cubit.stop();
+    await cubit.report(last(), ReportReason.harmful);
+    expect(reporter.sent.single, (
+      kind: ReportedKind.chat,
+      reason: ReportReason.harmful,
+      answer: 'Apple pie.',
+    ));
+    expect(cubit.state.reported, {last().id});
+
+    // The next try is a new answer.
+    cubit.retry();
+    expect(cubit.state.reported, isEmpty);
+  });
+
+  test('a report that was not sent is not marked as sent', () async {
+    reporter.failure = const Offline();
+    cubit.ask('What did I eat?');
+    await chat.write('Apple pie.');
+    await chat.finish();
+    final result = await cubit.report(last(), ReportReason.wrong);
+    expect(result, isA<Err<void>>());
+    expect(cubit.state.reported, isEmpty);
   });
 }

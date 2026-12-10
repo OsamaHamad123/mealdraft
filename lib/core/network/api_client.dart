@@ -30,15 +30,29 @@ class ApiClient {
   final String _installId;
   final Duration _timeout;
 
-  Future<Result<Json>> postJpeg(String path, Uint8List jpeg) async {
+  Future<Result<Json>> postJpeg(String path, Uint8List jpeg) => _read(
+    () => _http.post(
+      Uri.parse('$_baseUrl$path'),
+      headers: _headers('image/jpeg'),
+      body: jpeg,
+    ),
+  );
+
+  Future<Result<Json>> postJson(String path, Json body) => _read(
+    () => _http.post(
+      Uri.parse('$_baseUrl$path'),
+      headers: _headers('application/json'),
+      body: jsonEncode(body),
+    ),
+  );
+
+  Future<Result<Json>> getJson(String path) =>
+      _read(() => _http.get(Uri.parse('$_baseUrl$path'), headers: _headers()));
+
+  Future<Result<Json>> _read(Future<http.Response> Function() send) async {
     try {
-      final response = await _http
-          .post(
-            Uri.parse('$_baseUrl$path'),
-            headers: _headers('image/jpeg'),
-            body: jpeg,
-          )
-          .timeout(_timeout);
+      final response = await send().timeout(_timeout);
+      if (response.statusCode == 204) return const Ok({});
       final body = jsonDecode(utf8.decode(response.bodyBytes));
       if (body is! Json) return const Err(Unexpected());
       return response.statusCode == 200 ? Ok(body) : Err(_failureFrom(body));
@@ -108,10 +122,10 @@ class ApiClient {
     return events.stream;
   }
 
-  Map<String, String> _headers(String contentType) => {
+  Map<String, String> _headers([String? contentType]) => {
     'apikey': _publicKey,
     'x-install-id': _installId,
-    'content-type': contentType,
+    'content-type': ?contentType,
   };
 
   static Failure _failureFrom(Json body) => switch (body) {

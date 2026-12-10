@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mealdraft/core/error/failure.dart';
 import 'package:mealdraft/core/error/result.dart';
+import 'package:mealdraft/core/report/answer_reporter.dart';
 import 'package:mealdraft/features/journal/domain/meal.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_analyzer.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
@@ -16,6 +17,7 @@ void main() {
   late FakePhotoSource photos;
   late FakeMealAnalyzer analyzer;
   late RecordingMealRepository meals;
+  late FakeAnswerReporter reporter;
 
   DraftCubit build() {
     var id = 0;
@@ -23,6 +25,7 @@ void main() {
       photos: photos,
       analyzer: analyzer,
       meals: meals,
+      reporter: reporter,
       newId: () => 'id${id++}',
       now: () => DateTime(2026, 12, 10, 13),
     );
@@ -33,6 +36,7 @@ void main() {
     analyzer = FakeMealAnalyzer()
       ..answer = const Ok(MealFound(soup, isSample: false));
     meals = RecordingMealRepository();
+    reporter = FakeAnswerReporter();
   });
 
   EditingDraft editing(DraftCubit cubit) => cubit.state as EditingDraft;
@@ -216,5 +220,47 @@ void main() {
     meals.fails = false;
     await cubit.save();
     expect(cubit.state, isA<DraftSaved>());
+  });
+
+  test('a report sends what the AI wrote, not what the user typed', () async {
+    final cubit = build();
+    addTearDown(cubit.close);
+    await cubit.takePhoto();
+    cubit.rename('My secret lunch');
+
+    final result = await cubit.report(ReportReason.wrong);
+    expect(result, isA<Ok<void>>());
+    expect(reporter.sent.single, (
+      kind: ReportedKind.photo,
+      reason: ReportReason.wrong,
+      answer:
+          'Lentil soup\n'
+          '- Soup, 1 bowl, 180–260 kcal (The bowl hides how deep it is.)\n'
+          '- Bread, 1 slice, 80–110 kcal',
+    ));
+    expect(editing(cubit).isReported, isTrue);
+    expect(editing(cubit).draft.name, 'My secret lunch');
+  });
+
+  test('a report that was not sent can be sent again', () async {
+    reporter.failure = const Offline();
+    final cubit = build();
+    addTearDown(cubit.close);
+    await cubit.takePhoto();
+    expect(await cubit.report(ReportReason.other), isA<Err<void>>());
+    expect(editing(cubit).isReported, isFalse);
+  });
+
+  test('samples and forms filled by hand have nothing to report', () async {
+    final cubit = build();
+    addTearDown(cubit.close);
+    cubit.fillByHand();
+    expect(editing(cubit).aiAnswer, isNull);
+
+    analyzer.answer = const Ok(MealFound(soup, isSample: true));
+    await cubit.takePhoto();
+    expect(editing(cubit).aiAnswer, isNull);
+    await cubit.report(ReportReason.wrong);
+    expect(reporter.sent, isEmpty);
   });
 }

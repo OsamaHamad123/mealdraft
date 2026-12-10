@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mealdraft/core/error/failure.dart';
 import 'package:mealdraft/core/error/result.dart';
+import 'package:mealdraft/core/report/answer_reporter.dart';
 import 'package:mealdraft/features/journal/domain/meal.dart';
 import 'package:mealdraft/features/journal/domain/meal_repository.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_analyzer.dart';
@@ -15,6 +16,7 @@ class DraftCubit extends Cubit<DraftState> {
     required this._photos,
     required this._analyzer,
     required this._meals,
+    required this._reporter,
     required this._newId,
     this._now = DateTime.now,
   }) : super(const ChoosingPhoto());
@@ -22,6 +24,7 @@ class DraftCubit extends Cubit<DraftState> {
   final MealPhotoSource _photos;
   final MealAnalyzer _analyzer;
   final MealRepository _meals;
+  final AnswerReporter _reporter;
   final String Function() _newId;
   final DateTime Function() _now;
 
@@ -65,6 +68,7 @@ class DraftCubit extends Cubit<DraftState> {
         _draftFrom(meal, isSample ? MealOrigin.sample : MealOrigin.ai),
         photo: photo,
         isSample: isSample,
+        aiAnswer: isSample ? null : meal,
       ),
       Ok(value: NotFood()) => AnalysisStopped(photo, StopReason.notFood),
       Ok(value: PhotoUnclear()) => AnalysisStopped(photo, StopReason.unclear),
@@ -124,6 +128,37 @@ class DraftCubit extends Cubit<DraftState> {
         for (final item in meal.items) DraftItem.fromSuggestion(_newId(), item),
       ],
     );
+  }
+
+  Future<Result<void>> report(ReportReason reason) async {
+    final answer = switch (state) {
+      EditingDraft(:final aiAnswer?) => aiAnswer,
+      _ => null,
+    };
+    if (answer == null) return const Err(Unexpected());
+
+    final run = _run;
+    final result = await _reporter.report(
+      kind: ReportedKind.photo,
+      reason: reason,
+      // The text of the AI only. What the user typed stays here.
+      answer: [
+        answer.name,
+        for (final item in answer.items) _describe(item),
+      ].join('\n'),
+    );
+    // The user may have typed or left meanwhile.
+    if (state case final EditingDraft editing
+        when result is Ok && !isClosed && run == _run) {
+      emit(editing.copyWith(isReported: true));
+    }
+    return result;
+  }
+
+  static String _describe(SuggestedItem item) {
+    final SuggestedItem(:name, :portion, :calories, :doubt) = item;
+    final line = '- $name, $portion, ${calories.low}–${calories.high} kcal';
+    return doubt == null ? line : '$line ($doubt)';
   }
 
   /// Keeps the photo when there is one; it still belongs to the meal.

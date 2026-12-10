@@ -24,7 +24,7 @@ Rejected: Platenote and MealPrint (apps exist), Forklog (a known crypto news sit
 2. **Capture**: camera, gallery, or one of 4 bundled sample photos (so a client at a desktop can try it with no photo).
 3. **Draft**: photo beside an editable form: meal name, items, portion, kcal range per item, meal type, time, note. Items the AI is unsure about are marked "Check this".
 4. **History**: past days, open, edit, delete with undo.
-5. **Chat**: questions about saved meals, streaming answer, stop button, suggested questions. "Report this answer" comes with feature 6.
+5. **Chat**: questions about saved meals, streaming answer, stop button, suggested questions, "Report this answer".
 6. **About & limits**: how it works, privacy, "rough estimates, not medical or diet advice", uses left today.
 
 Phone: bottom navigation. Desktop web: side rail, list and detail side by side.

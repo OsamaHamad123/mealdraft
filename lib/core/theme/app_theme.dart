@@ -22,6 +22,9 @@ abstract final class AppTheme {
       secondaryContainer: const Color(0xFFD9E3FA),
       onSecondaryContainer: const Color(0xFF12296B),
       error: const Color(0xFFB3261E),
+      // Soft on purpose. A problem here is never an emergency.
+      errorContainer: const Color(0xFFF8E4DF),
+      onErrorContainer: const Color(0xFF6B1D14),
       surface: const Color(0xFFEEF2F7),
       onSurface: const Color(0xFF14203D),
       onSurfaceVariant: const Color(0xFF4A5773),
@@ -45,6 +48,8 @@ abstract final class AppTheme {
       secondaryContainer: const Color(0xFF2A3E7D),
       onSecondaryContainer: const Color(0xFFDCE6FF),
       error: const Color(0xFFFFB4AB),
+      errorContainer: const Color(0xFF38243F),
+      onErrorContainer: const Color(0xFFFFDAD4),
       surface: const Color(0xFF0D1533),
       onSurface: const Color(0xFFE9EEFB),
       onSurfaceVariant: const Color(0xFFB0BCD9),

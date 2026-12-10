@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:mealdraft/core/error/failure.dart';
 import 'package:mealdraft/core/error/result.dart';
+import 'package:mealdraft/core/report/answer_reporter.dart';
+import 'package:mealdraft/features/about/domain/ai_usage.dart';
 import 'package:mealdraft/features/journal/domain/calorie_range.dart';
 import 'package:mealdraft/features/journal/domain/meal.dart';
 import 'package:mealdraft/features/journal/domain/meal_repository.dart';
@@ -94,4 +96,41 @@ class RecordingMealRepository extends InMemoryMealRepository {
   @override
   Future<Result<DeletedMeal?>> delete(String id) async =>
       fails ? const Err(Unexpected()) : await super.delete(id);
+}
+
+class FakeAnswerReporter implements AnswerReporter {
+  final sent = <({ReportedKind kind, ReportReason reason, String answer})>[];
+  Failure? failure;
+
+  @override
+  bool isAvailable = true;
+
+  @override
+  Future<Result<void>> report({
+    required ReportedKind kind,
+    required ReportReason reason,
+    required String answer,
+  }) async {
+    if (failure case final failure?) return Err(failure);
+    sent.add((kind: kind, reason: reason, answer: answer));
+    return const Ok(null);
+  }
+}
+
+class FakeUsage implements UsageRepository {
+  Result<AiUsage?> answer = Ok(
+    AiUsage(
+      isAiOn: true,
+      photosLeft: 5,
+      chatsLeft: 15,
+      resetsAt: DateTime(2026, 12, 11, 2),
+    ),
+  );
+  int reads = 0;
+
+  @override
+  Future<Result<AiUsage?>> read() async {
+    reads++;
+    return answer;
+  }
 }

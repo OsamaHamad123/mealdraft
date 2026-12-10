@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mealdraft/core/error/result.dart';
+import 'package:mealdraft/core/report/answer_reporter.dart';
 import 'package:mealdraft/features/chat/domain/chat_exchange.dart';
 import 'package:mealdraft/features/chat/domain/chat_repository.dart';
 import 'package:mealdraft/features/chat/domain/journal_summary.dart';
@@ -16,6 +17,7 @@ class ChatState extends Equatable {
     this.hasMeals = false,
     this.isSaved = true,
     this.exchanges = const [],
+    this.reported = const {},
   });
 
   final bool isLoading;
@@ -28,6 +30,9 @@ class ChatState extends Equatable {
   /// Oldest first.
   final List<ChatExchange> exchanges;
 
+  /// The ids of answers that were reported since the app opened.
+  final Set<String> reported;
+
   bool get isWriting => exchanges.lastOrNull?.status == AnswerStatus.writing;
 
   ChatState copyWith({
@@ -35,15 +40,17 @@ class ChatState extends Equatable {
     bool? hasMeals,
     bool? isSaved,
     List<ChatExchange>? exchanges,
+    Set<String>? reported,
   }) => ChatState(
     isLoading: isLoading ?? this.isLoading,
     hasMeals: hasMeals ?? this.hasMeals,
     isSaved: isSaved ?? this.isSaved,
     exchanges: exchanges ?? this.exchanges,
+    reported: reported ?? this.reported,
   );
 
   @override
-  List<Object> get props => [isLoading, hasMeals, isSaved, exchanges];
+  List<Object> get props => [isLoading, hasMeals, isSaved, exchanges, reported];
 }
 
 class ChatCubit extends Cubit<ChatState> {
@@ -51,6 +58,7 @@ class ChatCubit extends Cubit<ChatState> {
     required this._chat,
     required this._saved,
     required this._meals,
+    required this._reporter,
     required this._newId,
     this._now = DateTime.now,
   }) : super(const ChatState()) {
@@ -60,6 +68,7 @@ class ChatCubit extends Cubit<ChatState> {
   final MealChat _chat;
   final ChatRepository _saved;
   final MealRepository _meals;
+  final AnswerReporter _reporter;
   final String Function() _newId;
   final DateTime Function() _now;
 
@@ -98,6 +107,8 @@ class ChatCubit extends Cubit<ChatState> {
           ...history,
           ChatExchange(id: id, question: question, askedAt: now),
         ],
+        // A new answer to the same question can be reported again.
+        reported: {...state.reported}..remove(id),
       ),
     );
 
@@ -138,6 +149,28 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(exchanges: _withoutLast));
     // With the same id, the new answer also replaces a saved half one.
     _ask(last.question, last.id);
+  }
+
+  /// Sample answers are our own text, so there is nothing to report.
+  bool canReport(ChatExchange exchange) =>
+      _reporter.isAvailable &&
+      !exchange.isSample &&
+      exchange.answer.trim().isNotEmpty &&
+      exchange.status != AnswerStatus.writing;
+
+  Future<Result<void>> report(
+    ChatExchange exchange,
+    ReportReason reason,
+  ) async {
+    final result = await _reporter.report(
+      kind: ReportedKind.chat,
+      reason: reason,
+      answer: exchange.answer,
+    );
+    if (result is Ok && !isClosed) {
+      emit(state.copyWith(reported: {...state.reported, exchange.id}));
+    }
+    return result;
   }
 
   /// Returns what was removed, for [restore].

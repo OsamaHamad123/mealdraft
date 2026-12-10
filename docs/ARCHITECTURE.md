@@ -55,6 +55,7 @@ lib/
     network/           ApiClient, SSE parser
     database/          AppDatabase, tables, migrations
     image/             PhotoProcessor
+    report/            AnswerReporter, used by the form and the chat
     widgets/           shared design-system widgets
   features/
     meal_draft/
@@ -63,7 +64,7 @@ lib/
       presentation/    DraftCubit, pages/, widgets/
     journal/           Meal, MealRepository, JournalCubit, Today + History
     chat/              ChatExchange, JournalSummary, MealChat, ChatCubit
-    about/             AboutPage, UsageCubit
+    about/             AboutPage, AiUsage, UsageCubit
 ```
 
 **No use-case classes by default.** A class that only forwards a call teaches nothing. We add one only when logic joins two repositories, such as `JournalSummary` (journal + chat).
@@ -188,7 +189,6 @@ supabase/
     app.ts             routes; receives dependencies, so tests pass fakes
     guards/            origin, key, size, quota
     ai/                AiProvider interface, gemini.ts, prompts/, schema.ts
-    routes/            analyze.ts, chat.ts, report.ts, status.ts
   migrations/
 contracts/             JSON examples tested by both Dart and TypeScript
 ```
@@ -199,8 +199,8 @@ contracts/             JSON examples tested by both Dart and TypeScript
 |---|---|---|
 | `POST /v1/analyze` | JPEG bytes | `result`: `meal`, `not_food` or `unclear`, plus the draft and uses left |
 | `POST /v1/chat` | question, last 6 messages, meal summary | Event stream: `delta`, `done`, `error` |
-| `POST /v1/report` | answer text, reason | 204 |
-| `GET /v1/status` | none | AI on or off, uses left |
+| `POST /v1/report` | `photo` or `chat`, reason, answer text | 204 |
+| `GET /v1/status` | none | AI on or off, photos and chats left, time of the reset |
 
 Errors always look the same: `{ "code": "limit_reached", "scope": "device", "resetsAt": "..." }`. The app reads the code, never the text.
 
@@ -241,6 +241,9 @@ If the counter can't be read, the AI is not called. **Failing closed** protects 
 - Row security is on with **no policies**, so the public key can read and write nothing. Only the function can.
 - `consume_quota()` checks device, IP and whole-app counters in one locked transaction. Two requests at the same moment can't both take the last slot.
 - Device ids and IPs are stored only as keyed hashes. The hash changes daily, so people can't be followed across days.
+- A report holds what the AI wrote, the reason and the time. Nothing links it to a sender, and the app says so before it sends. A chat answer can mention the user's meals, because the AI wrote about them.
+- Reports have their own limit (10 a day per device, 30 per address, 200 in total), so a script can't fill the database. They also work while the AI is off.
+- Old rows are deleted during the next counted request, not by a timer. If nobody uses the demo, they stay longer.
 - If Gemini fails, the device gets its use back, but the whole-app count stays. That way failures can't be used to loop.
 
 ### AI design

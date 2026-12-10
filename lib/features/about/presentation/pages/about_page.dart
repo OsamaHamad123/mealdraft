@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mealdraft/core/widgets/page_frame.dart';
 import 'package:mealdraft/features/about/presentation/widgets/theme_mode_picker.dart';
+import 'package:mealdraft/features/about/presentation/widgets/usage_section.dart';
 
 class AboutPage extends StatelessWidget {
   const new({super.key});
@@ -20,6 +21,8 @@ class AboutPage extends StatelessWidget {
                 'Flutter app. It is not a product and was not made for a '
                 'client.',
           ),
+          const UsageSection(),
+          const SizedBox(height: 28),
           const _Section(
             title: 'Calories are rough estimates',
             body:
@@ -36,7 +39,9 @@ class AboutPage extends StatelessWidget {
                 'details, and a question you ask, with the names, times, '
                 'notes and calories of your latest meals. We do not keep '
                 'them. Google may keep short logs to detect abuse. The app '
-                'is for adults, 18 and older.',
+                'is for adults, 18 and older.\n\n'
+                'If you report an answer, we get the text that the AI wrote '
+                'and your reason, and keep them for about 90 days.',
           ),
           Text('Appearance', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),

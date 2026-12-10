@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mealdraft/core/error/failure.dart';
+import 'package:mealdraft/core/widgets/local_clock.dart';
 import 'package:mealdraft/core/widgets/notice.dart';
+import 'package:mealdraft/core/widgets/report_button.dart';
 import 'package:mealdraft/features/chat/domain/chat_exchange.dart';
 import 'package:mealdraft/features/chat/presentation/cubit/chat_cubit.dart';
 
@@ -14,6 +16,7 @@ class ExchangeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<ChatCubit>();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final small = theme.textTheme.bodySmall?.copyWith(
@@ -93,11 +96,16 @@ class ExchangeView extends StatelessWidget {
                   : NoticeKind.problem,
             ),
           ],
+          if (cubit.canReport(exchange))
+            ReportButton(
+              isReported: cubit.state.reported.contains(exchange.id),
+              onReport: (reason) => cubit.report(exchange, reason),
+            ),
           if (isLast && _canRetry)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: TextButton.icon(
-                onPressed: context.read<ChatCubit>().retry,
+                onPressed: cubit.retry,
                 icon: const Icon(Icons.refresh),
                 label: const Text('Ask again'),
               ),
@@ -119,8 +127,7 @@ class ExchangeView extends StatelessWidget {
     required bool isCut,
   }) {
     if (failure case LimitReached(:final resetsAt)) {
-      final clock = MaterialLocalizations.of(context)
-          .formatTimeOfDay(TimeOfDay.fromDateTime(resetsAt.toLocal()));
+      final clock = localClock(context, resetsAt);
       return "Today's AI answers are used up. New ones come at $clock. The "
           'suggested questions still work.';
     }

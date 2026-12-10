@@ -1,4 +1,4 @@
-import { type AiKind, dailyLimits } from "../limits.ts";
+import { type AiKind, dailyLimits, type UseKind } from "../limits.ts";
 import type { LimitScope } from "../errors.ts";
 
 export type Caller = { device: string; ip: string };
@@ -7,6 +7,12 @@ export type QuotaDecision =
   | { outcome: "allowed"; left: number }
   | { outcome: "limit_reached"; scope: LimitScope }
   | { outcome: "ai_off" };
+
+export type AnswerReport = {
+  kind: AiKind;
+  reason: "wrong" | "harmful" | "other";
+  answer: string;
+};
 
 export type TokensUsed = { input: number; output: number };
 
@@ -19,7 +25,7 @@ export type CallSql = (
 export class Quota {
   constructor(private readonly sql: CallSql) {}
 
-  async take(kind: AiKind, caller: Caller): Promise<QuotaDecision> {
+  async take(kind: UseKind, caller: Caller): Promise<QuotaDecision> {
     const limits = dailyLimits[kind];
     return await this.sql("consume_quota", {
       p_kind: kind,
@@ -43,6 +49,14 @@ export class Quota {
       p_ok: ok,
       p_tokens_in: tokens.input,
       p_tokens_out: tokens.output,
+    });
+  }
+
+  async saveReport({ kind, reason, answer }: AnswerReport): Promise<void> {
+    await this.sql("save_report", {
+      p_kind: kind,
+      p_reason: reason,
+      p_answer: answer,
     });
   }
 

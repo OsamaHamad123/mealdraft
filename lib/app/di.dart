@@ -7,8 +7,13 @@ import 'package:mealdraft/core/image/photo_processor.dart';
 import 'package:mealdraft/core/network/api_client.dart';
 import 'package:mealdraft/core/network/api_config.dart';
 import 'package:mealdraft/core/network/install_id.dart';
+import 'package:mealdraft/core/report/answer_reporter.dart';
+import 'package:mealdraft/core/report/remote_answer_reporter.dart';
 import 'package:mealdraft/core/theme/theme_cubit.dart';
 import 'package:mealdraft/core/theme/theme_mode_store.dart';
+import 'package:mealdraft/features/about/data/remote_usage_repository.dart';
+import 'package:mealdraft/features/about/domain/ai_usage.dart';
+import 'package:mealdraft/features/about/presentation/cubit/usage_cubit.dart';
 import 'package:mealdraft/features/chat/data/drift_chat_repository.dart';
 import 'package:mealdraft/features/chat/data/remote_meal_chat.dart';
 import 'package:mealdraft/features/chat/data/sample_meal_chat.dart';
@@ -53,6 +58,16 @@ Future<void> configureDependencies() async {
     )
     ..registerLazySingleton(_mealAnalyzer)
     ..registerLazySingleton(_mealChat)
+    ..registerLazySingleton<AnswerReporter>(
+      () => ApiConfig.isSet
+          ? RemoteAnswerReporter(getIt())
+          : const NoAnswerReporter(),
+    )
+    ..registerLazySingleton<UsageRepository>(
+      () => ApiConfig.isSet
+          ? RemoteUsageRepository(getIt())
+          : const NoServerUsage(),
+    )
     ..registerLazySingleton<MealPhotoSource>(
       () => DeviceMealPhotoSource(
         ImagePicker(),
@@ -83,11 +98,13 @@ void registerCubits() {
     ..registerLazySingleton(() => ThemeCubit(getIt()))
     ..registerFactory(() => TodayCubit(getIt()))
     ..registerFactory(() => HistoryCubit(getIt()))
+    ..registerFactory(() => UsageCubit(getIt()))
     ..registerFactory(
       () => ChatCubit(
         chat: getIt(),
         saved: getIt(),
         meals: getIt(),
+        reporter: getIt(),
         newId: const Uuid().v4,
       ),
     )
@@ -96,6 +113,7 @@ void registerCubits() {
         photos: getIt(),
         analyzer: getIt(),
         meals: getIt(),
+        reporter: getIt(),
         newId: const Uuid().v4,
       ),
     );

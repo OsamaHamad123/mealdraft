@@ -6,7 +6,14 @@ const me = { device: "d1", ip: "i1" };
 
 Deno.test("the public key can't read, write or run anything", async () => {
   const db = await openDatabase();
-  for (const table of ["app_settings", "quota_counters", "usage_daily"]) {
+  for (
+    const table of [
+      "app_settings",
+      "quota_counters",
+      "usage_daily",
+      "answer_reports",
+    ]
+  ) {
     await assertRejects(
       () =>
         db.transaction(async (tx) => {
@@ -30,6 +37,11 @@ Deno.test("the public key can't read, write or run anything", async () => {
   );
   await assertRejects(
     () => asVisitor.status("photo", me),
+    Error,
+    "permission denied",
+  );
+  await assertRejects(
+    () => asVisitor.saveReport({ kind: "chat", reason: "wrong", answer: "x" }),
     Error,
     "permission denied",
   );

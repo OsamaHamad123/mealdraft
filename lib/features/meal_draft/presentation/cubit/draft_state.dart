@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:mealdraft/core/error/failure.dart';
 import 'package:mealdraft/features/journal/domain/meal_repository.dart';
+import 'package:mealdraft/features/meal_draft/domain/meal_analyzer.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_draft.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
 
@@ -73,6 +74,8 @@ final class EditingDraft extends DraftState {
     this.mealId,
     this.photo,
     this.isSample = false,
+    this.aiAnswer,
+    this.isReported = false,
     this.showErrors = false,
     this.isSaving = false,
     this.saveFailed = false,
@@ -86,6 +89,11 @@ final class EditingDraft extends DraftState {
   final MealPhoto? photo;
   final bool isSample;
 
+  /// What the live AI wrote, before any change by the user. Null for a
+  /// sample, a saved meal and a form filled by hand.
+  final SuggestedMeal? aiAnswer;
+  final bool isReported;
+
   bool get isNew => mealId == null;
 
   /// Off until the first save, so nobody is scolded while still typing.
@@ -98,6 +106,7 @@ final class EditingDraft extends DraftState {
 
   EditingDraft copyWith({
     MealDraft? draft,
+    bool? isReported,
     bool? showErrors,
     bool? isSaving,
     bool? saveFailed,
@@ -107,6 +116,8 @@ final class EditingDraft extends DraftState {
     mealId: mealId,
     photo: photo,
     isSample: isSample,
+    aiAnswer: aiAnswer,
+    isReported: isReported ?? this.isReported,
     showErrors: showErrors ?? this.showErrors,
     isSaving: isSaving ?? this.isSaving,
     saveFailed: saveFailed ?? this.saveFailed,
@@ -119,6 +130,8 @@ final class EditingDraft extends DraftState {
     mealId,
     photo,
     isSample,
+    aiAnswer,
+    isReported,
     showErrors,
     isSaving,
     saveFailed,

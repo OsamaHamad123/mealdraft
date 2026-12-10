@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mealdraft/core/widgets/empty_message.dart';
+import 'package:mealdraft/core/widgets/local_clock.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
 import 'package:mealdraft/features/meal_draft/presentation/cubit/draft_cubit.dart';
 import 'package:mealdraft/features/meal_draft/presentation/cubit/draft_state.dart';
@@ -103,12 +104,9 @@ class StoppedView extends StatelessWidget {
     );
   }
 
-  /// The limit restarts at midnight UTC, so the user needs their own time.
   String _whenNew(BuildContext context) {
-    final time = resetsAt?.toLocal();
+    final time = resetsAt;
     if (time == null) return 'New ones come tomorrow.';
-    final clock = MaterialLocalizations.of(context)
-        .formatTimeOfDay(TimeOfDay.fromDateTime(time));
-    return 'New ones come at $clock.';
+    return 'New ones come at ${localClock(context, time)}.';
   }
 }

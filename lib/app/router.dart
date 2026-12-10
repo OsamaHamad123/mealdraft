@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mealdraft/app/app_shell.dart';
 import 'package:mealdraft/app/di.dart';
 import 'package:mealdraft/app/not_found_page.dart';
+import 'package:mealdraft/features/about/presentation/cubit/usage_cubit.dart';
 import 'package:mealdraft/features/about/presentation/pages/about_page.dart';
 import 'package:mealdraft/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:mealdraft/features/chat/presentation/pages/chat_page.dart';
@@ -65,7 +66,13 @@ GoRouter createRouter(String initialLocation) {
               child: ChatPage(onAddMeal: () => context.push(AppRoutes.addMeal)),
             ),
           ),
-          _tab(AppRoutes.about, (_) => const AboutPage()),
+          _tab(
+            AppRoutes.about,
+            (_) => BlocProvider(
+              create: (_) => getIt<UsageCubit>(),
+              child: const AboutPage(),
+            ),
+          ),
         ],
       ),
       GoRoute(

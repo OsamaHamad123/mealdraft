@@ -8,6 +8,7 @@ import { readBody } from "./guards/body.ts";
 import { dailyHash, installIdOf, ipOf, nextReset } from "./guards/caller.ts";
 import { parseChatRequest } from "./guards/chat_request.ts";
 import { jpegSize } from "./guards/jpeg.ts";
+import { parseReport } from "./guards/report_request.ts";
 import type { Caller, Quota } from "./guards/quota.ts";
 import {
   type AiKind,
@@ -16,6 +17,8 @@ import {
   maxDroppedBytes,
   maxPhotoBytes,
   maxPhotoSide,
+  maxReportBytes,
+  type UseKind,
 } from "./limits.ts";
 
 export type Dependencies = {
@@ -73,13 +76,14 @@ export function createApp(deps: Dependencies) {
   });
 
   app.get("/v1/status", async (c) => {
-    const { aiEnabled, left } = await deps.quota.status(
-      "photo",
-      c.get("caller"),
-    );
+    const [photo, chat] = await Promise.all([
+      deps.quota.status("photo", c.get("caller")),
+      deps.quota.status("chat", c.get("caller")),
+    ]);
     return c.json({
-      ai: aiEnabled && deps.ai !== null,
-      photosLeft: left,
+      ai: photo.aiEnabled && deps.ai !== null,
+      photosLeft: photo.left,
+      chatsLeft: chat.left,
       resetsAt: nextReset(now()),
     });
   });
@@ -206,6 +210,19 @@ export function createApp(deps: Dependencies) {
     });
   });
 
+  app.post("/v1/report", async (c) => {
+    const body = await readBody(c.req.raw, {
+      maxBytes: maxReportBytes,
+      maxDropped: maxDroppedBytes,
+    });
+    const report = body && parseReport(body);
+    if (!report) return errorResponse(c, "bad_request");
+    const use = await takeUse(c, "report");
+    if (use instanceof Response) return use;
+    await deps.quota.saveReport(report);
+    return c.body(null, 204);
+  });
+
   /**
    * Last step before money is spent: one use, or the answer that refuses it.
    * If the counter can't be read, we stop here: no AI call is better than an
@@ -213,7 +230,7 @@ export function createApp(deps: Dependencies) {
    */
   async function takeUse(
     c: Context<Env>,
-    kind: AiKind,
+    kind: UseKind,
   ): Promise<{ left: number } | Response> {
     try {
       const decision = await deps.quota.take(kind, c.get("caller"));

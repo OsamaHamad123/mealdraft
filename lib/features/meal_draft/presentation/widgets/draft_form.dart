@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mealdraft/core/widgets/calorie_text.dart';
 import 'package:mealdraft/core/widgets/notice.dart';
+import 'package:mealdraft/core/widgets/report_button.dart';
 import 'package:mealdraft/features/journal/domain/meal.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_draft.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
@@ -27,6 +28,14 @@ class DraftForm extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         Ticket(child: _Fields(state)),
+        if (state.aiAnswer != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ReportButton(
+              isReported: state.isReported,
+              onReport: context.read<DraftCubit>().report,
+            ),
+          ),
       ],
     );
 
