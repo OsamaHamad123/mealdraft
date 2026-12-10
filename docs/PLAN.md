@@ -1,6 +1,6 @@
-# Plan: AI photo food log (personal demo)
+# Mealdraft plan: AI photo food log (personal demo)
 
-Status: **waiting for Osama's OK** (2026-12-10). No app code until then.
+Status: **approved by Osama** (2026-12-10). App code starts after he approves [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 1. Goal
 
@@ -12,7 +12,7 @@ A client opens a link, tries a sample meal photo, and within a minute sees what 
 
 | Name | Why | Note |
 |---|---|---|
-| **Mealdraft** (recommended) | The AI writes a *draft*, the user corrects it. That is the honest idea of the app. | No match in US App Store search |
+| **Mealdraft** (chosen) | The AI writes a *draft*, the user corrects it. That is the honest idea of the app. | No match in US App Store search |
 | Platescript | A plate becomes text | No match |
 | Bluerim | From the enamel-plate look | No match, but says nothing about the app |
 
@@ -41,43 +41,20 @@ Each one ends with tests, a run, a screenshot for Osama, and a local commit.
 |---|---|---|---|
 | 1 | Project setup, theme, navigation shell, CI file | Empty app runs on Android and web, light and dark; analyze + test pass | 3-4 |
 | 2 | Photo to editable form, fake AI | Sample photo gives a draft, user edits it; no key or internet needed | 5-6 |
-| 3 | Server function with real AI, quotas | Real photo gives a real draft; limit and oversize tests pass | 5-7 |
+| 3 | Server function with real AI, quotas, 12-photo evaluation | Real photo gives a real draft; limit and oversize tests pass | 7-9 |
 | 4 | Saving and history | Meals survive restart and work offline | 4-5 |
 | 5 | Chat with streaming | Answer streams, stop works, uses only saved meals | 5-6 |
 | 6 | Error, retry, unsure, limit, report states | Every state can be opened and is tested | 3-4 |
 | 7 | Web build, APK, README, screenshots, silent video, `UPWORK.md` | Ready to publish on Osama's OK | 4-5 |
-| | **Total** | | **29-37** |
+| | **Total** | | **31-39** |
 
-This is above the earlier 25-35 h estimate because quotas and sample mode are real work. If time is short, stop after feature 4 plus a small 6 and 7 (about 21-26 h): photo only, chat later.
+This is above the earlier 25-35 h estimate because quotas, sample mode and the AI evaluation are real work. If time is short, skip feature 5 and keep 6 and 7 small (about 23-28 h): photo only, chat later.
 
 **Not in version 1:** accounts, cloud sync, voice, barcode, paywall, Arabic UI, iOS build, store release.
 
-## 6. Stack
+## 6-7. Stack and architecture
 
-- Flutter 3.47.2, `flutter_bloc` (Cubit), `get_it`, `go_router`, `equatable`, strict lints.
-- **Drift** (SQLite) for meals: works on Android and web, typed queries, migrations.
-- `image_picker` + image re-encoding on the device.
-- `http` for the server calls; plain server-sent events for streaming.
-- Supabase: one Edge Function project and one small Postgres table for counters.
-- Tests: `flutter_test`, `bloc_test`, `mocktail`; Deno tests for the server.
-
-## 7. Architecture
-
-```
-lib/
-  app/            router, DI, theme
-  core/           errors, network, shared widgets
-  features/
-    meal_draft/   data / domain / presentation   photo -> form
-    journal/      data / domain / presentation   today, history
-    chat/         data / domain / presentation
-    about/
-supabase/functions/  analyze-meal, meal-chat, report-answer, _shared
-```
-
-- The app depends on `MealAnalyzer` and `MealChat` interfaces. Fake and real versions plug in through `get_it`, so feature 2 works before any key exists and sample mode reuses the same code.
-- Domain has no Flutter or Supabase imports; a test enforces it.
-- Meals stay **on the device only**. Chat sends a short text summary of recent meals, never photos.
+Moved to [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 8. Server and AI
 
@@ -135,6 +112,6 @@ When any limit is hit, the app switches to sample answers with a visible "Sample
 
 ## 11. Needs Osama
 
-1. OK on the concept and the name.
+1. OK on the architecture (concept and name are approved).
 2. At feature 3: create the Gemini key himself and put it in the server secrets. Prepay ($5) only before the public link.
-3. Later, each asked separately: Supabase project, GitHub repository, web hosting, anything on Upwork.
+3. Later, each asked separately: Supabase project, GitHub repository, Firebase Hosting project, anything on Upwork.
