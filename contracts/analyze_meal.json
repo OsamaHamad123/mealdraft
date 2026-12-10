@@ -1,0 +1,11 @@
+{
+  "result": "meal",
+  "meal": {
+    "name": "Cheese toast",
+    "items": [
+      { "name": "Toast", "portion": "1 slice", "kcalLow": 80, "kcalHigh": 120, "doubt": null },
+      { "name": "Melted cheese", "portion": "about 30 g", "kcalLow": 90, "kcalHigh": 150, "doubt": "The cheese may hide butter." }
+    ]
+  },
+  "photosLeft": 4
+}

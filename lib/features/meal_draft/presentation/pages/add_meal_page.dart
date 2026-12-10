@@ -45,10 +45,8 @@ class AddMealPage extends StatelessWidget {
             ChoosingPhoto(:final problem) => ChoosePhotoView(problem: problem),
             PreparingPhoto() => const WaitingView(),
             AnalyzingPhoto(:final photo) => WaitingView(photo: photo),
-            AnalysisStopped(:final photo, :final reason) => StoppedView(
-              photo: photo,
-              reason: reason,
-            ),
+            AnalysisStopped(:final photo, :final reason, :final resetsAt) =>
+              StoppedView(photo: photo, reason: reason, resetsAt: resetsAt),
             EditingDraft() => DraftForm(state),
             DraftSaved() => const SizedBox.shrink(),
           },

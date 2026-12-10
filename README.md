@@ -10,7 +10,7 @@ Calories are rough estimates. Nothing here is medical or diet advice.
 
 - [x] Project setup, theme (light and dark), navigation on phone and desktop, CI file
 - [x] Photo to editable form, with a fake AI (saved answers for the sample photos; meals are kept only until the app closes)
-- [ ] Server function with the real AI and cost limits
+- [ ] Server function with the real AI and cost limits (written and tested on this computer with a fake AI; not deployed, real AI not tried yet)
 - [ ] Saving and history, offline
 - [ ] Chat with streaming answers
 - [ ] Error, retry, limit and report states
@@ -32,6 +32,21 @@ To check the release web build, including direct links such as `/chat`:
 flutter build web --release
 node tool/serve_web.mjs
 ```
+
+By default the app uses saved sample answers and needs no server. To run the real server on your computer (needs [Deno](https://deno.com), no Docker):
+
+```
+cd supabase/functions/api
+deno task local
+```
+
+and in a second terminal:
+
+```
+flutter run -d chrome --web-port 8123 --dart-define-from-file=config/local.json
+```
+
+Without a Gemini key in `supabase/functions/.env`, the local server gives every photo the same fake answer. Server tests: `deno task test`. AI evaluation: [eval/README.md](eval/README.md).
 
 ## How it is built
 

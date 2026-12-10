@@ -1,0 +1,17 @@
+{
+  "tasks": {
+    "test": "deno test --allow-read",
+    "local": "deno run --allow-net --allow-read --allow-env --env-file=../.env local.ts",
+    "eval": "deno run --allow-net=generativelanguage.googleapis.com --allow-read --allow-env --env-file=../.env eval.ts"
+  },
+  "imports": {
+    "hono": "npm:hono@4.13.24",
+    "hono/": "npm:/hono@4.13.24/",
+    "@electric-sql/pglite": "npm:@electric-sql/pglite@0.6.3",
+    "@std/assert": "jsr:@std/assert@1",
+    "@std/encoding": "jsr:@std/encoding@1"
+  },
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true
+  }
+}

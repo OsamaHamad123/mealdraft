@@ -16,6 +16,9 @@ class PhotoProcessor {
   /// A phone photo is 3 to 12 MB. Beyond this, decoding may run out of memory.
   static const int maxInputBytes = 30 * 1024 * 1024;
 
+  /// The server refuses more. A normal photo at this size is about half.
+  static const int maxOutputBytes = 600 * 1024;
+
   final int maxSide;
   final int quality;
 
@@ -78,5 +81,12 @@ Uint8List _encode(_Pixels pixels) {
     bytes: pixels.rgba.buffer,
     numChannels: 4,
   );
-  return img.encodeJpg(image, quality: pixels.quality);
+  // Only a very detailed photo needs a second, rougher pass.
+  var quality = pixels.quality;
+  var jpeg = img.encodeJpg(image, quality: quality);
+  while (jpeg.length > PhotoProcessor.maxOutputBytes && quality > 20) {
+    quality -= 15;
+    jpeg = img.encodeJpg(image, quality: quality);
+  }
+  return jpeg;
 }

@@ -39,6 +39,9 @@ class FakeMealAnalyzer implements MealAnalyzer {
   Result<MealAnalysis>? answer;
 
   @override
+  bool sendsPhotos = false;
+
+  @override
   Future<Result<MealAnalysis>> analyze(MealPhoto photo) {
     final call = Completer<Result<MealAnalysis>>();
     calls.add(call);

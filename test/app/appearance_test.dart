@@ -8,6 +8,7 @@ void main() {
   testWidgets('the chosen theme applies at once and is saved', (tester) async {
     final store = await tester.pumpMealdraft(location: AppRoutes.about);
 
+    await tester.ensureVisible(find.text('Dark'));
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
 

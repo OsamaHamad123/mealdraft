@@ -29,6 +29,8 @@ class DraftCubit extends Cubit<DraftState> {
 
   bool get hasCamera => _photos.hasCamera;
 
+  bool get sendsPhotos => _analyzer.sendsPhotos;
+
   Future<void> takePhoto() => _open(_photos.takePhoto);
 
   Future<void> chooseFromGallery() => _open(_photos.chooseFromGallery);
@@ -64,13 +66,23 @@ class DraftCubit extends Cubit<DraftState> {
       ),
       Ok(value: NotFood()) => AnalysisStopped(photo, StopReason.notFood),
       Ok(value: PhotoUnclear()) => AnalysisStopped(photo, StopReason.unclear),
-      Err(failure: ServiceDown()) => AnalysisStopped(
-        photo,
-        StopReason.aiUnavailable,
-      ),
-      Err() => AnalysisStopped(photo, StopReason.unexpected),
+      Err(:final failure) => _stopped(photo, failure),
     });
   }
+
+  DraftState _stopped(MealPhoto photo, Failure failure) => switch (failure) {
+    LimitReached(:final resetsAt) => AnalysisStopped(
+      photo,
+      StopReason.limitReached,
+      resetsAt: resetsAt,
+    ),
+    Offline() => AnalysisStopped(photo, StopReason.offline),
+    TimedOut() => AnalysisStopped(photo, StopReason.timedOut),
+    ServiceDown() => AnalysisStopped(photo, StopReason.aiUnavailable),
+    PhotoRejected() => ChoosingPhoto(problem: failure),
+    PhotoAccessDenied() ||
+    Unexpected() => AnalysisStopped(photo, StopReason.unexpected),
+  };
 
   MealDraft _draftFrom(SuggestedMeal meal, MealOrigin origin) {
     final now = _now();

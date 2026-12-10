@@ -105,6 +105,26 @@ void main() {
     expect(find.text('Your plate is empty'), findsOneWidget);
   });
 
+  testWidgets('the user knows that a photo leaves the phone', (tester) async {
+    await tester.pumpMealdraft(
+      analyzer: FakeMealAnalyzer()..sendsPhotos = true,
+      location: AppRoutes.addMeal,
+    );
+    expect(find.textContaining("goes to Google's AI"), findsOneWidget);
+    expect(find.textContaining('saved answers'), findsNothing);
+  });
+
+  testWidgets('the limit says when new drafts come', (tester) async {
+    await tester.pumpMealdraft(
+      analyzer: analyzer..answer = Err(LimitReached(DateTime(2026, 12, 11, 2))),
+      location: AppRoutes.addMeal,
+    );
+    await tap(tester, 'Take a photo');
+    expect(find.textContaining('New ones come at 2:00 AM'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Fill in by hand'), findsOneWidget);
+  });
+
   testWidgets('no camera button where there is no camera', (tester) async {
     await tester.pumpMealdraft(
       photos: FakePhotoSource()..hasCamera = false,
@@ -130,6 +150,9 @@ void main() {
     ('not food', const Ok(NotFood())),
     ('unclear', const Ok(PhotoUnclear())),
     ('AI unavailable', const Err(ServiceDown())),
+    ('offline', const Err(Offline())),
+    ('timed out', const Err(TimedOut())),
+    ('limit reached', Err(LimitReached(DateTime(2026)))),
     ('unexpected', const Err(Unexpected())),
   ]) {
     Future<void> open(

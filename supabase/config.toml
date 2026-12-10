@@ -1,0 +1,6 @@
+project_id = "mealdraft"
+
+[functions.api]
+# The publishable key is not a user token, so the platform's token check does
+# not fit. The function checks the key itself (guards/caller.ts).
+verify_jwt = false

@@ -22,3 +22,19 @@ final class ServiceDown extends Failure {
 final class Unexpected extends Failure {
   const new();
 }
+
+/// The server can't be reached. Usually the phone has no internet.
+final class Offline extends Failure {
+  const new();
+}
+
+final class TimedOut extends Failure {
+  const new();
+}
+
+/// A daily limit is full. New uses arrive at [resetsAt].
+final class LimitReached extends Failure {
+  const new(this.resetsAt);
+
+  final DateTime resetsAt;
+}

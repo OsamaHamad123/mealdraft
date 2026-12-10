@@ -109,7 +109,7 @@ Retry is always the user's tap. Automatic retries on paid calls can spend twice.
 
 A sample answer must never pretend to describe the user's own photo.
 
-- Bundled sample photos have saved answers, labelled "Sample answer, not live AI".
+- Bundled sample photos use the live AI when it is on. If it fails or a limit is full, they show saved answers, labelled "Sample answer, not live AI".
 - The user's own photo at the limit gets the manual form, not an invented result.
 - Chat offers fixed questions answered by plain Dart from the saved meals, with the same label.
 

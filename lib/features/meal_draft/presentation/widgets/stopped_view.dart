@@ -7,10 +7,16 @@ import 'package:mealdraft/features/meal_draft/presentation/cubit/draft_state.dar
 import 'package:mealdraft/features/meal_draft/presentation/widgets/photo_plate.dart';
 
 class StoppedView extends StatelessWidget {
-  const new({required this.photo, required this.reason, super.key});
+  const new({
+    required this.photo,
+    required this.reason,
+    this.resetsAt,
+    super.key,
+  });
 
   final MealPhoto photo;
   final StopReason reason;
+  final DateTime? resetsAt;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +31,19 @@ class StoppedView extends StatelessWidget {
         'This photo is hard to read',
         'Try again with more light and the whole plate in view.',
       ),
+      StopReason.limitReached => (
+        "Today's AI drafts are used up",
+        '${_whenNew(context)} Until then, fill in the meal yourself, or try '
+            'a sample photo.',
+      ),
+      StopReason.offline => (
+        'We cannot reach the server',
+        'Check your internet connection. Your photo is still here.',
+      ),
+      StopReason.timedOut => (
+        'This is taking too long',
+        'The AI did not answer in time. Your photo is still here.',
+      ),
       StopReason.aiUnavailable => (
         'The AI is not available now',
         'Your photo is fine. Fill in the meal yourself, or try a sample '
@@ -35,8 +54,16 @@ class StoppedView extends StatelessWidget {
         'We could not write a draft. Your photo is still here.',
       ),
     };
-    final canRetry =
-        reason == StopReason.aiUnavailable || reason == StopReason.unexpected;
+    final canRetry = switch (reason) {
+      StopReason.offline ||
+      StopReason.timedOut ||
+      StopReason.aiUnavailable ||
+      StopReason.unexpected => true,
+      // The same photo would get the same answer.
+      StopReason.notFood ||
+      StopReason.unclear ||
+      StopReason.limitReached => false,
+    };
 
     return Center(
       child: SingleChildScrollView(
@@ -74,5 +101,14 @@ class StoppedView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The limit restarts at midnight UTC, so the user needs their own time.
+  String _whenNew(BuildContext context) {
+    final time = resetsAt?.toLocal();
+    if (time == null) return 'New ones come tomorrow.';
+    final clock = MaterialLocalizations.of(context)
+        .formatTimeOfDay(TimeOfDay.fromDateTime(time));
+    return 'New ones come at $clock.';
   }
 }

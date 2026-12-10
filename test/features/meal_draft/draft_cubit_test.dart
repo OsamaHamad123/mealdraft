@@ -94,6 +94,9 @@ void main() {
       (const Ok(NotFood()), StopReason.notFood),
       (const Ok(PhotoUnclear()), StopReason.unclear),
       (const Err(ServiceDown()), StopReason.aiUnavailable),
+      (const Err(Offline()), StopReason.offline),
+      (const Err(TimedOut()), StopReason.timedOut),
+      (Err(LimitReached(DateTime(2026))), StopReason.limitReached),
       (const Err(Unexpected()), StopReason.unexpected),
     ]) {
       test(reason.name, () async {
@@ -111,6 +114,13 @@ void main() {
         );
       });
     }
+  });
+
+  test('a photo refused by the server leads to another choice', () async {
+    analyzer.answer = const Err(PhotoRejected());
+    final cubit = build();
+    await cubit.takePhoto();
+    expect((cubit.state as ChoosingPhoto).problem, isA<PhotoRejected>());
   });
 
   test('retry sends the same photo again', () async {

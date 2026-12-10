@@ -13,6 +13,9 @@ class SampleMealAnalyzer implements MealAnalyzer {
   final Duration delay;
 
   @override
+  bool get sendsPhotos => false;
+
+  @override
   Future<Result<MealAnalysis>> analyze(MealPhoto photo) async {
     await Future<void>.delayed(delay);
     return switch (photo.sample) {

@@ -4,6 +4,9 @@ import 'package:mealdraft/features/journal/domain/calorie_range.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_photo.dart';
 
 abstract interface class MealAnalyzer {
+  /// True when photos leave the device. The screen must say so before that.
+  bool get sendsPhotos;
+
   Future<Result<MealAnalysis>> analyze(MealPhoto photo);
 }
 

@@ -26,6 +26,15 @@ class AboutPage extends StatelessWidget {
                 'A photo cannot show weight, oil or sugar. Check every number '
                 'yourself. Nothing here is medical or diet advice.',
           ),
+          const _Section(
+            title: 'Your photos and meals',
+            body:
+                'Meals stay on this device. When the live AI is on, a photo '
+                'you choose is sent through our server to Google to write the '
+                'draft. Its location and camera details are removed first. '
+                'We do not keep it. Google may keep short logs to detect '
+                'abuse. The app is for adults, 18 and older.',
+          ),
           Text('Appearance', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
           const ThemeModePicker(),

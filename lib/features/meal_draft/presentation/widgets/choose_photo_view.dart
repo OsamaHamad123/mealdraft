@@ -58,10 +58,23 @@ class ChoosePhotoView extends StatelessWidget {
                   ),
                 ],
               ),
+              if (cubit.sendsPhotos) ...[
+                const SizedBox(height: 12),
+                Text(
+                  "Your photo goes to Google's AI to write the draft. "
+                  'We remove its location first, and we do not keep it.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               const SizedBox(height: 36),
               Text('No meal nearby?', style: theme.textTheme.titleLarge),
               Text(
-                'Try one of these. They have saved answers, not live AI.',
+                cubit.sendsPhotos
+                    ? 'Try one of these photos.'
+                    : 'Try one of these. They have saved answers, not live '
+                          'AI.',
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -91,6 +104,9 @@ class ChoosePhotoView extends StatelessWidget {
     PhotoAccessDenied() =>
       'The app has no access to the camera or photos. You can allow it in '
           'your phone settings, or fill in the meal by hand.',
+    Offline() ||
+    TimedOut() ||
+    LimitReached() ||
     ServiceDown() ||
     Unexpected() => 'The photo did not open. Try again, or choose another one.',
   };

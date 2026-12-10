@@ -32,17 +32,28 @@ final class AnalyzingPhoto extends DraftState {
   List<Object?> get props => [photo];
 }
 
-enum StopReason { notFood, unclear, aiUnavailable, unexpected }
+enum StopReason {
+  notFood,
+  unclear,
+  limitReached,
+  offline,
+  timedOut,
+  aiUnavailable,
+  unexpected,
+}
 
 /// There is no draft from the AI. The user always has a way forward.
 final class AnalysisStopped extends DraftState {
-  const new(this.photo, this.reason);
+  const new(this.photo, this.reason, {this.resetsAt});
 
   final MealPhoto photo;
   final StopReason reason;
 
+  /// Only for [StopReason.limitReached].
+  final DateTime? resetsAt;
+
   @override
-  List<Object?> get props => [photo, reason];
+  List<Object?> get props => [photo, reason, resetsAt];
 }
 
 final class EditingDraft extends DraftState {

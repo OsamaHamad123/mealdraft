@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +44,20 @@ void main() {
     )!;
     expect(result.width, 1024);
     expect(result.height, 683);
+  });
+
+  test('even a very detailed photo fits the upload limit', () async {
+    final random = Random(1);
+    final noise = img.Image(width: 1024, height: 1024);
+    for (final pixel in noise) {
+      pixel.setRgb(
+        random.nextInt(256),
+        random.nextInt(256),
+        random.nextInt(256),
+      );
+    }
+    final result = await clean(img.encodeJpg(noise));
+    expect(result.length, lessThanOrEqualTo(PhotoProcessor.maxOutputBytes));
   });
 
   test('a small photo is not enlarged', () async {
