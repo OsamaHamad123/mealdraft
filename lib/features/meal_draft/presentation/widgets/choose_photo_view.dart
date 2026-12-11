@@ -58,11 +58,16 @@ class ChoosePhotoView extends StatelessWidget {
                   ),
                 ],
               ),
-              if (cubit.sendsPhotos) ...[
+              if (cubit.sendsPhotos || cubit.isLiveAiOff) ...[
                 const SizedBox(height: 12),
                 Text(
-                  "Your photo goes to Google's AI to write the draft. "
-                  'We remove its location first, and we do not keep it.',
+                  cubit.sendsPhotos
+                      ? "Your photo goes to Google's AI to write the draft. "
+                            'We remove its location first, and we do not keep '
+                            'it.'
+                      : 'The live AI is switched off now. The photos below '
+                            'have saved answers, and you can fill in a meal by '
+                            'hand.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

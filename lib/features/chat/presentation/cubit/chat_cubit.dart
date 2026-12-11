@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mealdraft/core/error/result.dart';
 import 'package:mealdraft/core/report/answer_reporter.dart';
+import 'package:mealdraft/features/about/domain/ai_usage.dart';
 import 'package:mealdraft/features/chat/domain/chat_exchange.dart';
 import 'package:mealdraft/features/chat/domain/chat_repository.dart';
 import 'package:mealdraft/features/chat/domain/journal_summary.dart';
@@ -18,6 +19,7 @@ class ChatState extends Equatable {
     this.isSaved = true,
     this.exchanges = const [],
     this.reported = const {},
+    this.isLiveAiOff = false,
   });
 
   final bool isLoading;
@@ -33,6 +35,9 @@ class ChatState extends Equatable {
   /// The ids of answers that were reported since the app opened.
   final Set<String> reported;
 
+  /// The owner switched off the live AI on the server.
+  final bool isLiveAiOff;
+
   bool get isWriting => exchanges.lastOrNull?.status == AnswerStatus.writing;
 
   ChatState copyWith({
@@ -41,16 +46,25 @@ class ChatState extends Equatable {
     bool? isSaved,
     List<ChatExchange>? exchanges,
     Set<String>? reported,
+    bool? isLiveAiOff,
   }) => ChatState(
     isLoading: isLoading ?? this.isLoading,
     hasMeals: hasMeals ?? this.hasMeals,
     isSaved: isSaved ?? this.isSaved,
     exchanges: exchanges ?? this.exchanges,
     reported: reported ?? this.reported,
+    isLiveAiOff: isLiveAiOff ?? this.isLiveAiOff,
   );
 
   @override
-  List<Object> get props => [isLoading, hasMeals, isSaved, exchanges, reported];
+  List<Object> get props => [
+    isLoading,
+    hasMeals,
+    isSaved,
+    exchanges,
+    reported,
+    isLiveAiOff,
+  ];
 }
 
 class ChatCubit extends Cubit<ChatState> {
@@ -61,8 +75,10 @@ class ChatCubit extends Cubit<ChatState> {
     required this._reporter,
     required this._newId,
     this._now = DateTime.now,
+    UsageRepository? usage,
   }) : super(const ChatState()) {
     unawaited(_load());
+    if (usage != null) unawaited(_checkLiveAi(usage));
   }
 
   final MealChat _chat;
@@ -76,7 +92,15 @@ class ChatCubit extends Cubit<ChatState> {
   StreamSubscription<List<Meal>>? _mealChanges;
   StreamSubscription<Result<AnswerPiece>>? _answer;
 
-  bool get sendsMeals => _chat.sendsMeals;
+  /// False also while the live AI is switched off, so the screen doesn't
+  /// promise that questions go to the AI.
+  bool get sendsMeals => _chat.sendsMeals && !state.isLiveAiOff;
+
+  Future<void> _checkLiveAi(UsageRepository usage) async {
+    if (await usage.read() case Ok(value: AiUsage(isAiOn: false))) {
+      if (!isClosed) emit(state.copyWith(isLiveAiOff: true));
+    }
+  }
 
   Future<void> _load() async {
     final saved = await _saved.readAll();

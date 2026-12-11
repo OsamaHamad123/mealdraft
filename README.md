@@ -4,7 +4,7 @@ Take a photo of a meal. The AI writes a draft, you correct it and save it, then 
 
 **A personal demo by Osama Hamad, not client work.** It shows how to add AI photo and chat features to a Flutter app without putting the AI key in the app or leaving the bill open.
 
-**[Try it in the browser](https://osamahamad123.github.io/mealdraft/)**: a few free AI uses a day, then labelled sample answers.
+**[Try it in the browser](https://osamahamad123.github.io/mealdraft/)**. To keep the demo free, its live AI is switched off: the sample photos and suggested questions get answers marked as samples. The video shows the live AI.
 
 ![From a photo to an editable draft, then chat](docs/screenshots/overview.png)
 
@@ -35,7 +35,7 @@ Flutter, Cubit, Drift, go_router | Supabase Edge Function (Deno, Hono), Postgres
 
 ## Tested
 
-- 240 app tests: rules, every screen state, both themes, double-size text, small phone to desktop, database migration.
+- 242 app tests: rules, every screen state, both themes, double-size text, small phone to desktop, database migration.
 - 42 server tests, on a real Postgres in memory: limits with parallel calls, permissions, broken AI answers, streaming and stop.
 - The real AI, with fixed examples: 12 of 12 chat questions passed. Of 12 photos, 9 or 10 passed per run; Google did not answer 1 or 2 of them, and one pizza is always misread. Details in [eval/README.md](eval/README.md).
 - The first visit on the web takes about 6 to 12 seconds to open, at 9 to 20 Mbit/s. A loading screen shows within 0.3 s.

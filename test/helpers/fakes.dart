@@ -117,6 +117,14 @@ class FakeAnswerReporter implements AnswerReporter {
   }
 }
 
+/// What the server says while its owner has switched off the live AI.
+final aiOff = AiUsage(
+  isAiOn: false,
+  photosLeft: 5,
+  chatsLeft: 15,
+  resetsAt: DateTime(2026, 12, 11, 2),
+);
+
 class FakeUsage implements UsageRepository {
   Result<AiUsage?> answer = Ok(
     AiUsage(

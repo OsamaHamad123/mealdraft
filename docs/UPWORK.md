@@ -21,7 +21,7 @@ For the service "AI chat, photo or voice feature added to your Flutter app". Onl
 
 ## Numbers
 
-- 240 app tests and 42 server tests, all passing.
+- 242 app tests and 42 server tests, all passing.
 - Photo evaluation with the real AI: 9 to 10 of 12 passed per run, 1 or 2 got no answer from Google, 1 was wrong (a pizza).
 - Chat evaluation with the real AI: 12 of 12 passed. Outside the evaluation it once gave today's meals when asked about yesterday; see [eval/README.md](../eval/README.md). The app says that the AI can be wrong.
 - Estimated price with the paid key: about $0.0007 per photo, from the tokens that were measured.
@@ -39,7 +39,7 @@ For the service "AI chat, photo or voice feature added to your Flutter app". Onl
 
 | | Status |
 |---|---|
-| Web demo | https://osamahamad123.github.io/mealdraft/ (checked 2026-12-11: real photo draft and chat answer) |
+| Web demo | https://osamahamad123.github.io/mealdraft/ The live AI is switched off there (see below), so it shows marked sample answers |
 | Source code on GitHub | https://github.com/OsamaHamad123/mealdraft |
 | APK | Built and signed, tried on an emulator, not published yet |
 
@@ -47,17 +47,37 @@ For the service "AI chat, photo or voice feature added to your Flutter app". Onl
 
 Safari, iOS, a physical Android phone (the signed APK ran on an emulator), and many users at the same time (only short bursts of parallel calls were tested).
 
-## Text ideas
+## Portfolio text
 
-Title: **Mealdraft: AI photo and chat in a Flutter app (personal demo)**
+Title: **Mealdraft: AI Photo & Chat in a Flutter App (Personal Demo)**
 
-> A demo I made to show how I add AI to Flutter apps. Take a photo of a meal and the AI fills in a form you can edit. Then ask questions about your meals and watch the answer appear as the AI writes it. The AI key stays on the server, daily limits protect the budget, and the app still works when the AI is down. Personal project, not client work.
+Role: Flutter developer, solo personal project
 
-Skills: Flutter, Dart, Supabase, AI integration, Gemini API, REST API.
+> Personal demo, not client work. Take a photo of a meal and the AI fills in an editable form with portions and calorie ranges. Then ask questions about your saved meals: the answer streams in, with a stop button.
+>
+> - The AI key stays on a Supabase server, never in the app
+> - Daily limits per device and for the whole app cap the cost
+> - Calm states for offline, limits and AI errors
+> - 242 app tests and 42 server tests
+>
+> Flutter, Cubit, Drift, Supabase Edge Functions, Gemini. The video shows the live AI. The web demo shows marked sample answers, and the code is on GitHub.
 
-## Before showing it to clients
+Skills: Flutter, Dart, Supabase, API Integration, Gemini API.
 
-1. Osama turns on the paid Gemini tier: $5 prepaid, auto-reload **off**. Google's terms don't allow the free key for a public app with users in Europe, and free content may be used by Google.
-2. ~~GitHub repository and web address~~ done on 2026-12-11, and the server accepts the address.
+Media, in this order: `docs/screenshots/overview.png` (cover), `docs/mealdraft-demo.mp4`, `docs/screenshots/desktop.png`, `docs/screenshots/errors.png`, then the two links.
+
+## Live AI on the public link
+
+Switched off on 2026-12-11. Osama decided not to pay for Gemini for now, and Google's terms don't allow the free key for a public app with users in Europe. The live AI worked on the public link before that (a real photo draft and chat answer, checked the same day).
+
+- The key stays in the server's secrets. Nothing is sent to Google while the switch is off.
+- Turn it on again for a client call, after the paid tier is on:
+  `supabase db query --remote=xbpuiwqonircbgscebmr "update public.app_settings set ai_enabled = true"`
+- Say it plainly to clients: the link shows sample answers, and the video shows the live AI.
+
+## If the paid tier is turned on later
+
+1. $5 prepaid, auto-reload **off**.
+2. Turn the switch on (above).
 3. Run both evaluations again with the paid key and update the numbers here.
 4. Open the link and the APK on a real phone.

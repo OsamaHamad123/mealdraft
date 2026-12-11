@@ -114,6 +114,17 @@ void main() {
     expect(find.textContaining('saved answers'), findsNothing);
   });
 
+  testWidgets('a switched off AI is not promised', (tester) async {
+    await tester.pumpMealdraft(
+      analyzer: FakeMealAnalyzer()..sendsPhotos = true,
+      usage: FakeUsage()..answer = Ok(aiOff),
+      location: AppRoutes.addMeal,
+    );
+    expect(find.textContaining('live AI is switched off'), findsOneWidget);
+    expect(find.textContaining("goes to Google's AI"), findsNothing);
+    expect(find.textContaining('saved answers, not live AI'), findsOneWidget);
+  });
+
   testWidgets('the limit says when new drafts come', (tester) async {
     await tester.pumpMealdraft(
       analyzer: analyzer..answer = Err(LimitReached(DateTime(2026, 12, 11, 2))),

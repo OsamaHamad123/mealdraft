@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mealdraft/core/error/failure.dart';
 import 'package:mealdraft/core/error/result.dart';
 import 'package:mealdraft/core/report/answer_reporter.dart';
+import 'package:mealdraft/features/about/domain/ai_usage.dart';
 import 'package:mealdraft/features/journal/domain/meal.dart';
 import 'package:mealdraft/features/journal/domain/meal_repository.dart';
 import 'package:mealdraft/features/meal_draft/domain/meal_analyzer.dart';
@@ -19,7 +21,10 @@ class DraftCubit extends Cubit<DraftState> {
     required this._reporter,
     required this._newId,
     this._now = DateTime.now,
-  }) : super(const ChoosingPhoto());
+    UsageRepository? usage,
+  }) : super(const ChoosingPhoto()) {
+    if (usage != null) unawaited(_checkLiveAi(usage));
+  }
 
   final MealPhotoSource _photos;
   final MealAnalyzer _analyzer;
@@ -34,7 +39,23 @@ class DraftCubit extends Cubit<DraftState> {
 
   bool get hasCamera => _photos.hasCamera;
 
-  bool get sendsPhotos => _analyzer.sendsPhotos;
+  bool _isLiveAiOff = false;
+
+  bool get isLiveAiOff => _isLiveAiOff;
+
+  /// False also while the live AI is switched off, so the screen doesn't
+  /// promise that a photo goes to the AI.
+  bool get sendsPhotos => _analyzer.sendsPhotos && !_isLiveAiOff;
+
+  Future<void> _checkLiveAi(UsageRepository usage) async {
+    if (await usage.read() case Ok(value: AiUsage(isAiOn: false))) {
+      _isLiveAiOff = true;
+      if (isClosed) return;
+      if (state case ChoosingPhoto(:final problem)) {
+        emit(ChoosingPhoto(problem: problem, isLiveAiOff: true));
+      }
+    }
+  }
 
   Future<void> takePhoto() => _open(_photos.takePhoto);
 

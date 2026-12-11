@@ -111,8 +111,12 @@ class _Top extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ChatCubit>();
+    // Rebuilds when the first question is asked or the switch is known.
+    final (hasQuestions, _) = context.select<ChatCubit, (bool, bool)>(
+      (cubit) => (cubit.state.exchanges.isNotEmpty, cubit.state.isLiveAiOff),
+    );
     const header = PageHeader(title: 'Chat');
-    if (cubit.state.exchanges.isNotEmpty) {
+    if (hasQuestions) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

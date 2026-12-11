@@ -13,12 +13,15 @@ sealed class DraftState extends Equatable {
 }
 
 final class ChoosingPhoto extends DraftState {
-  const new({this.problem});
+  const new({this.problem, this.isLiveAiOff = false});
 
   final Failure? problem;
 
+  /// The owner switched off the live AI on the server.
+  final bool isLiveAiOff;
+
   @override
-  List<Object?> get props => [problem];
+  List<Object?> get props => [problem, isLiveAiOff];
 }
 
 final class PreparingPhoto extends DraftState {

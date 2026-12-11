@@ -2,10 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mealdraft/app/router.dart';
 import 'package:mealdraft/core/error/failure.dart';
+import 'package:mealdraft/core/error/result.dart';
 import 'package:mealdraft/features/chat/data/sample_meal_chat.dart';
 import 'package:mealdraft/features/chat/domain/suggested_question.dart';
 
 import '../../helpers/chat_fakes.dart';
+import '../../helpers/fakes.dart';
 import '../../helpers/in_memory_meal_repository.dart';
 import '../../helpers/meals.dart';
 import '../../helpers/pump_app.dart';
@@ -113,6 +115,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('are used up'), findsOneWidget);
     expect(find.text('Ask again'), findsNothing);
+  });
+
+  testWidgets('a switched off AI is not promised', (tester) async {
+    await tester.pumpMealdraft(
+      meals: meals,
+      chat: FakeMealChat(),
+      usage: FakeUsage()..answer = Ok(aiOff),
+      location: AppRoutes.chat,
+    );
+    expect(find.textContaining('live AI is off'), findsOneWidget);
+    expect(find.textContaining('go through our server'), findsNothing);
   });
 
   testWidgets('without AI a suggested question gets a marked answer', (

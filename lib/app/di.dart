@@ -106,6 +106,7 @@ void registerCubits() {
         meals: getIt(),
         reporter: getIt(),
         newId: const Uuid().v4,
+        usage: getIt(),
       ),
     )
     ..registerFactory(
@@ -115,6 +116,7 @@ void registerCubits() {
         meals: getIt(),
         reporter: getIt(),
         newId: const Uuid().v4,
+        usage: getIt(),
       ),
     );
 }
