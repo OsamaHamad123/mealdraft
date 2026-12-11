@@ -37,7 +37,8 @@ Flutter, Cubit, Drift, go_router | Supabase Edge Function (Deno, Hono), Postgres
 - 42 server tests, on a real Postgres in memory: limits with parallel calls, permissions, broken AI answers, streaming and stop.
 - The real AI, with fixed examples: 12 of 12 chat questions passed. Of 12 photos, 9 or 10 passed per run; Google did not answer 1 or 2 of them, and one pizza is always misread. Details in [eval/README.md](eval/README.md).
 - The first visit on the web takes about 6 to 12 seconds to open, at 9 to 20 Mbit/s. A loading screen shows within 0.3 s.
-- Not tested: Safari, iOS and a physical Android phone. An Android emulator ran the app up to the chat feature; the final signed APK was checked but not opened yet.
+- The signed APK ran on an Android 17 emulator: a real photo draft, saving, a chat answer, the report form and the uses left.
+- Not tested: Safari, iOS and a physical Android phone.
 
 ## Run it
 

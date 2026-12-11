@@ -41,11 +41,11 @@ For the service "AI chat, photo or voice feature added to your Flutter app". Onl
 |---|---|
 | Web demo | Not published yet |
 | Source code on GitHub | Not published yet |
-| APK | Built on this computer, not published yet |
+| APK | Built and signed, tried on an emulator, not published yet |
 
 ## Not checked
 
-Safari, iOS, a physical Android phone, the final signed APK (an emulator ran the app only up to the chat feature), and many users at the same time (only short bursts of parallel calls were tested).
+Safari, iOS, a physical Android phone (the signed APK ran on an emulator), and many users at the same time (only short bursts of parallel calls were tested).
 
 ## Text ideas
 
