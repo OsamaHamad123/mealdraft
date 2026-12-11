@@ -42,6 +42,7 @@ For the service "AI chat, photo or voice feature added to your Flutter app". Onl
 | Web demo | https://osamahamad123.github.io/mealdraft/ The live AI is switched off there (see below), so it shows marked sample answers |
 | Source code on GitHub | https://github.com/OsamaHamad123/mealdraft |
 | APK | Built and signed, tried on an emulator, not published yet |
+| Upwork portfolio | Published on 2026-12-11 with 3 images, the demo link and the video link |
 
 ## Not checked
 
