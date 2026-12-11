@@ -39,8 +39,8 @@ For the service "AI chat, photo or voice feature added to your Flutter app". Onl
 
 | | Status |
 |---|---|
-| Web demo | Not published yet |
-| Source code on GitHub | Not published yet |
+| Web demo | https://osamahamad123.github.io/mealdraft/ (checked 2026-12-11: real photo draft and chat answer) |
+| Source code on GitHub | https://github.com/OsamaHamad123/mealdraft |
 | APK | Built and signed, tried on an emulator, not published yet |
 
 ## Not checked
@@ -55,10 +55,9 @@ Title: **Mealdraft: AI photo and chat in a Flutter app (personal demo)**
 
 Skills: Flutter, Dart, Supabase, AI integration, Gemini API, REST API.
 
-## Before publishing
+## Before showing it to clients
 
 1. Osama turns on the paid Gemini tier: $5 prepaid, auto-reload **off**. Google's terms don't allow the free key for a public app with users in Europe, and free content may be used by Google.
-2. Osama approves the GitHub repository and the web address.
-3. Add the web address to `ALLOWED_ORIGINS` on the server.
-4. Run both evaluations again with the paid key and update the numbers here.
-5. Open the link and the APK on a real phone.
+2. ~~GitHub repository and web address~~ done on 2026-12-11, and the server accepts the address.
+3. Run both evaluations again with the paid key and update the numbers here.
+4. Open the link and the APK on a real phone.

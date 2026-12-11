@@ -4,6 +4,8 @@ Take a photo of a meal. The AI writes a draft, you correct it and save it, then 
 
 **A personal demo by Osama Hamad, not client work.** It shows how to add AI photo and chat features to a Flutter app without putting the AI key in the app or leaving the bill open.
 
+**[Try it in the browser](https://osamahamad123.github.io/mealdraft/)**: a few free AI uses a day, then labelled sample answers.
+
 ![From a photo to an editable draft, then chat](docs/screenshots/overview.png)
 
 Calories are rough estimates. Nothing here is medical or diet advice.
