@@ -6,7 +6,7 @@
     "background_color": "#EEF2F7",
     "theme_color": "#1B3FA0",
     "description": "AI photo food log. A personal demo.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

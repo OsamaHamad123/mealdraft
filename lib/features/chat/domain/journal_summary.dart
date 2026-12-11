@@ -71,22 +71,23 @@ class JournalSummary {
   }
 
   String _writeWith(List<Meal> shown, int left) {
-    final dates = {for (final meal in shown) _midnight(meal.eatenAt)};
     return [
       _heading(),
       '',
       ..._weekRows(),
       '',
-      'Days:',
+      'Meals by day, newest first:',
       for (final day in _days)
-        if (dates.contains(day.date)) _dayRow(day),
-      '',
-      'Meals, newest first:',
-      for (final meal in shown) ...[
-        _mealRow(meal),
-        for (final item in meal.items) _itemRow(item),
-        if (meal.note.trim().isNotEmpty) '    Note: ${_line(meal.note, 120)}',
-      ],
+        if (shown.where((meal) => _midnight(meal.eatenAt) == day.date)
+            case final meals when meals.isNotEmpty) ...[
+          _dayRow(day),
+          for (final meal in meals) ...[
+            _mealRow(meal),
+            for (final item in meal.items) _itemRow(item),
+            if (meal.note.trim().isNotEmpty)
+              '    Note: ${_line(meal.note, 120)}',
+          ],
+        ],
       if (left > 0) '(${_count(left, 'older meal')} not shown)',
     ].join('\n');
   }
@@ -102,12 +103,13 @@ class JournalSummary {
     ];
   }
 
+  /// The meals follow below, so "(yesterday)" stands close to what it means.
   String _dayRow(JournalDay day) =>
-      '- ${date(day.date)}${_relative(day.date)}: '
+      '${date(day.date)}${_relative(day.date)}: '
       '${_count(day.meals.length, 'meal')}, ${kcal(day.calories)}';
 
   String _mealRow(Meal meal) =>
-      '- ${date(meal.eatenAt)}, ${clock(meal.eatenAt)}, ${meal.type.name}: '
+      '- ${clock(meal.eatenAt)}, ${meal.type.name}: '
       '${_line(meal.name, 80)}, ${kcal(meal.calories)}';
 
   String _itemRow(MealItem item) {

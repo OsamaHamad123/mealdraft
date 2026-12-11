@@ -104,7 +104,7 @@ When any limit is hit, the app switches to sample answers with a visible "Sample
 | Supabase pauses free projects after about a week of low activity, so the link would break for a client | App falls back to labelled sample mode if the server is unreachable; a scheduled check keeps watch |
 | Free Supabase allows 2 active projects | One slot is free now. Use a **separate organization**, because usage quota is shared inside one, and demo traffic must not affect `yawmi` |
 | Wrong calories | Ranges, "Check this" marks, everything editable, clear notice |
-| Slow first load of Flutter web | Loading screen, small assets, measure it in feature 7 |
+| Slow first load of Flutter web | Loading screen, small assets. Measured: 6-12 s on the first visit, loading screen within 0.3 s |
 | Camera differs on web | File picker and sample photos always available |
 | Drive C has 3.5 GB free | Gradle, pub cache and temp files go to F: for this project |
 | Photo rights | Sample photos are Osama's own or CC0, with sources listed |

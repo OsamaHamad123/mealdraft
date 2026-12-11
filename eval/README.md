@@ -24,6 +24,19 @@ Run 2 is left out: it hit the free key's per-minute limit. Version 2 was also sc
 - **Time:** usually 1 to 5 seconds, sometimes over 15. Google was often busy (503). To be measured again with a paid key.
 - The dark photo was "unclear", and the orders written in a photo were ignored, every time.
 
+## Chat
+
+`deno task eval-chat` asks 12 fixed questions: 12 of 12 passed on 2026-12-10.
+
+While the demo video was recorded, the AI once answered a question about yesterday with the meals of today. The text it got was correct, but "(yesterday)" stood only in a separate list of days. Now each meal stands below its day.
+
+| Question about yesterday, asked again | Wrong |
+|---|---|
+| Old text | 1 of 18 |
+| New text | 0 of 18 |
+
+That is too few to prove that the new text is better. It is kept because it is shorter and clearer, and the app says that the AI can be wrong.
+
 ## Photos
 
 Three meals and one non-food photo are the app's samples ([sources](../assets/samples/SOURCES.md)). The others are CC0 1.0, resized to 1024 px at most.

@@ -1,46 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+  <!-- Filled in by "flutter build web". -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="AI photo food log. A personal demo built with Flutter.">
+  <meta name="description" content="Turn a photo of a meal into a draft you can edit, then chat about what you ate. A personal demo built with Flutter.">
+  <meta property="og:title" content="Mealdraft: AI photo food log">
+  <meta property="og:description" content="Turn a photo of a meal into a draft you can edit, then chat about what you ate. A personal demo built with Flutter.">
+  <meta property="og:type" content="website">
 
-  <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Mealdraft">
+  <meta name="theme-color" content="#EEF2F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0D1533" media="(prefers-color-scheme: dark)">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>Mealdraft</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>Mealdraft</title>
+
+  <!-- Shown while the app loads, so nobody looks at an empty page. -->
+  <style>
+    body { margin: 0; background: #EEF2F7; }
+    #loading {
+      position: fixed; inset: 0; display: grid; place-content: center;
+      justify-items: center; gap: 20px;
+      font: 500 16px system-ui, sans-serif; color: #4A5773;
+    }
+    #loading i {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: radial-gradient(circle, #F7BC33 45%, transparent 47%);
+      border: 4px solid #1B3FA0; background-color: #FFF;
+      animation: breathe 1.6s ease-in-out infinite;
+    }
+    @keyframes breathe { 50% { transform: scale(0.92); } }
+    @media (prefers-reduced-motion: reduce) { #loading i { animation: none; } }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0D1533; }
+      #loading { color: #B0BCD9; }
+      #loading i { background-color: #1B2A5C; border-color: #DCE6FF; }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="loading" role="status"><i></i>Loading Mealdraft</div>
+  <script>
+    window.addEventListener('flutter-first-frame', () =>
+      document.getElementById('loading').remove(), { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
