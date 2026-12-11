@@ -314,9 +314,9 @@ Counts are a guide, not a goal.
 
 ## 8. CI and release
 
-On each push: format, analyze, Dart tests, Deno tests, `gitleaks`, web build. CI never uses the real key. Deploys are run by hand after Osama's OK.
+On each push: format, analyze, Dart tests, Deno tests, `gitleaks`, web build. CI never uses the real key. The server is deployed by hand. The web demo is rebuilt by GitHub after every push to main.
 
-- **Web:** Firebase Hosting: free up to 10 GB a month, HTTPS, real URLs, and a clean `web.app` address. At the limit the site stops instead of charging.
+- **Web:** GitHub Pages at `osamahamad123.github.io/mealdraft`: free, HTTPS, no extra account.
 - **APK:** signed, attached to a GitHub release. The signing key stays outside git.
 - **Daily check:** a scheduled job calls `/v1/status`. It warns us if the server is down and creates some activity, but Supabase doesn't promise that this prevents a pause. Sample mode is the real answer.
 
@@ -335,7 +335,7 @@ On each push: format, analyze, Dart tests, Deno tests, `gitleaks`, web build. CI
 | D9 | Our own error codes and stream format | Passing Gemini's through | Changing provider doesn't change the app |
 | D10 | The app does the maths, the AI explains | AI adds calories | Correct totals |
 | D11 | No analytics or crash service in v1 | Firebase Analytics, Crashlytics | Privacy; server counters are enough |
-| D12 | Firebase Hosting for the web link | GitHub Pages, Vercel | Real URLs and headers; CLI already installed |
+| D12 | GitHub Pages for the web link | Firebase Hosting, Vercel | Changed in feature 7: no extra account, built by GitHub on every push. Without rewrites, a refreshed link is served by a copy of index.html as 404.html |
 
 ## 10. If it became a real product
 

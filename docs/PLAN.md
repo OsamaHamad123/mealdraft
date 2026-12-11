@@ -114,4 +114,4 @@ When any limit is hit, the app switches to sample answers with a visible "Sample
 
 1. ~~OK on concept, name and architecture~~ done on 2026-12-10.
 2. At feature 3: create the Gemini key himself and put it in the server secrets. Prepay ($5) only before the public link.
-3. Later, each asked separately: Supabase project, GitHub repository, Firebase Hosting project, anything on Upwork.
+3. Later, each asked separately: Supabase project, GitHub repository and web address (GitHub Pages), anything on Upwork.
